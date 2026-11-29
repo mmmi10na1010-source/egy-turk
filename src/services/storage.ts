@@ -220,7 +220,13 @@ export async function fetchGlobalMediaCatalog(): Promise<MediaItem[]> {
 
       let alreadySeeded = false;
       try {
-        const metaSnap = await getDoc(doc(db, EGYTURK_SETTINGS_COLLECTION, EGYTURK_CATALOG_META_DOC));
+        const metaRef = doc(db, EGYTURK_SETTINGS_COLLECTION, EGYTURK_CATALOG_META_DOC);
+        let metaSnap;
+        try {
+          metaSnap = await getDocFromServer(metaRef);
+        } catch {
+          metaSnap = await getDoc(metaRef);
+        }
         alreadySeeded = metaSnap.exists() && Boolean(metaSnap.data()?.seeded);
       } catch (metaErr) {
         logFirestoreError(metaErr, OperationType.GET, `${EGYTURK_SETTINGS_COLLECTION}/${EGYTURK_CATALOG_META_DOC}`);
@@ -274,7 +280,13 @@ export const subscribeToGlobalMediaCatalog = (
           return;
         }
         try {
-          const metaSnap = await getDoc(doc(db, EGYTURK_SETTINGS_COLLECTION, EGYTURK_CATALOG_META_DOC));
+          const metaRef = doc(db, EGYTURK_SETTINGS_COLLECTION, EGYTURK_CATALOG_META_DOC);
+          let metaSnap;
+          try {
+            metaSnap = await getDocFromServer(metaRef);
+          } catch {
+            metaSnap = await getDoc(metaRef);
+          }
           const alreadySeeded = metaSnap.exists() && Boolean(metaSnap.data()?.seeded);
           if (!alreadySeeded) {
             return;
