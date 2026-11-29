@@ -284,11 +284,25 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
         )}
       </div>
 
-      {adSettings.isEnabled && adSettings.playerBannerHtml && (
-        <div className="mt-3 p-3 rounded-2xl bg-[#101016] border border-zinc-800/80">
-          <AdSlot htmlContent={adSettings.playerBannerHtml} label="إعلان ممول" />
+      {/* Adsterra Smartlink (ID: 32519662) & Custom AdSlot */}
+      <div className="mt-3 p-3 rounded-2xl bg-[#101016] border border-zinc-800/80 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <a
+            href="https://directyp.org/4/d31be90179f3df70157b4a3f55ac2970"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#280914] to-[#1a0b10] hover:from-[#3d0e1e] hover:to-[#2b0f18] border border-[#881337]/60 hover:border-red-500/70 text-rose-200 hover:text-white text-xs font-bold transition-all active:scale-95"
+          >
+            <Zap className="w-3.5 h-3.5 text-red-400 shrink-0" />
+            <span>رابط سريع إضافي للمشاهدة والتحميل (دعم الموقع)</span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800/90 text-zinc-400 font-normal">إعلان</span>
+          </a>
         </div>
-      )}
+
+        {adSettings.isEnabled && adSettings.playerBannerHtml && (
+          <AdSlot htmlContent={adSettings.playerBannerHtml} label="إعلان ممول" />
+        )}
+      </div>
     </div>
   );
 };

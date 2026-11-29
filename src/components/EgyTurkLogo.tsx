@@ -65,28 +65,28 @@ export const EgyTurkLogo: React.FC<EgyTurkLogoProps> = ({
 }) => {
   const sizeConfig = {
     sm: {
-      text: 'text-xl',
+      text: 'text-lg sm:text-xl',
       spacing: 'tracking-tight',
-      glow: 'drop-shadow-[0_2px_10px_rgba(220,38,38,0.4)]',
-      curveH: 'h-1 w-full max-w-[68px]'
+      glow: 'drop-shadow-[0_2px_10px_rgba(220,38,38,0.45)]',
+      curveH: 'h-1 w-full max-w-[78px]'
     },
     md: {
-      text: 'text-2xl sm:text-[28px]',
+      text: 'text-xl sm:text-[26px]',
       spacing: 'tracking-tight',
-      glow: 'drop-shadow-[0_2px_14px_rgba(220,38,38,0.45)]',
-      curveH: 'h-1.5 w-full max-w-[88px]'
+      glow: 'drop-shadow-[0_2px_14px_rgba(220,38,38,0.5)]',
+      curveH: 'h-1.5 w-full max-w-[104px]'
     },
     lg: {
       text: 'text-3xl sm:text-4xl',
       spacing: 'tracking-tight',
-      glow: 'drop-shadow-[0_3px_18px_rgba(220,38,38,0.5)]',
-      curveH: 'h-2 w-full max-w-[116px]'
+      glow: 'drop-shadow-[0_3px_18px_rgba(220,38,38,0.55)]',
+      curveH: 'h-2 w-full max-w-[140px]'
     },
     xl: {
-      text: 'text-5xl sm:text-6xl',
+      text: 'text-4xl sm:text-6xl',
       spacing: 'tracking-tight',
-      glow: 'drop-shadow-[0_4px_24px_rgba(220,38,38,0.65)]',
-      curveH: 'h-2.5 w-full max-w-[175px]'
+      glow: 'drop-shadow-[0_4px_24px_rgba(220,38,38,0.68)]',
+      curveH: 'h-2.5 w-full max-w-[210px]'
     }
   }[size];
 
@@ -97,7 +97,7 @@ export const EgyTurkLogo: React.FC<EgyTurkLogoProps> = ({
 
   return (
     <div
-      dir="rtl"
+      dir="ltr"
       onClick={handleClick}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -107,27 +107,25 @@ export const EgyTurkLogo: React.FC<EgyTurkLogoProps> = ({
       }}
       role="button"
       tabIndex={0}
-      aria-label="ايجي تورك - EGY TURK"
+      aria-label="EGY TURK"
       className={`group relative inline-flex flex-col items-start cursor-pointer select-none transition-transform duration-200 active:scale-95 ${className}`}
-      title="ايجي تورك | EGY TURK"
+      title="EGY TURK | ايجي تورك"
     >
-      {/* Brand Name: ايجي تورك - native inline text layout for 100% exact Arabic baseline alignment */}
+      {/* Brand Name: EGY TURK - EGY in crisp white, TURK in vivid red to dark burgundy */}
       <div
-        className={`font-egyturk-logo font-extrabold inline-block leading-[1.3] whitespace-nowrap ${sizeConfig.text} ${sizeConfig.spacing} ${sizeConfig.glow}`}
+        className={`font-egyturk-logo font-black uppercase flex items-baseline leading-none whitespace-nowrap ${sizeConfig.text} ${sizeConfig.spacing} ${sizeConfig.glow}`}
       >
-        {/* "ايجي" in pure crisp white */}
-        <span className="text-white font-extrabold group-hover:text-zinc-100 transition-colors select-none">
-          ايجي
-        </span>{' '}
-        {/* "تورك" in vivid red to dark burgundy */}
-        <span className="text-transparent bg-clip-text bg-gradient-to-l from-[#ef4444] via-[#dc2626] to-[#7f1d1d] font-extrabold group-hover:brightness-110 transition-all select-none">
-          تورك
+        <span className="text-white font-black group-hover:text-zinc-100 transition-colors select-none">
+          EGY
+        </span>
+        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ef4444] via-[#dc2626] to-[#881337] font-black ml-1.5 group-hover:brightness-110 transition-all select-none">
+          TURK
         </span>
       </div>
 
-      {/* Exact B1 underline accent bar in red & dark burgundy */}
-      <div className={`mt-0.5 ${sizeConfig.curveH} relative overflow-hidden rounded-full`}>
-        <div className="w-full h-full bg-gradient-to-l from-transparent via-[#dc2626] to-[#881337] opacity-90 group-hover:opacity-100 transition-opacity" />
+      {/* B1-style sleek underline accent bar in red & dark burgundy */}
+      <div className={`mt-1 ${sizeConfig.curveH} relative overflow-hidden rounded-full`}>
+        <div className="w-full h-full bg-gradient-to-r from-transparent via-[#dc2626] to-[#881337] opacity-90 group-hover:opacity-100 transition-opacity" />
       </div>
     </div>
   );
