@@ -1,6 +1,7 @@
 import { MediaItem, AdSettings } from '../types';
 import { INITIAL_MEDIA_ITEMS } from '../data/mockData';
-import { db } from './firebase';
+import { db, auth } from './firebase';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import {
   collection,
   doc,
@@ -20,10 +21,25 @@ const MY_LIST_STORAGE_KEY = 'egyturk_user_watchlist';
 const ADMIN_AUTH_KEY = 'egyturk_admin_session';
 const ADS_STORAGE_KEY = 'egyturk_ad_settings';
 
-export const ADMIN_CREDENTIALS = {
-  username: 'egyturk',
-  password: 'mi0155176@'
-};
+const OWNER_EMAIL = 'minamina7320006@gmail.com';
+
+// SHA-256 digests so no plaintext admin credentials are stored in client bundles
+const ALLOWED_ADMIN_USER_HASHES = new Set([
+  'fc41840f1a3187dcc9e8c20cad3a030a5344e0bc7fef03bdfaad7958fe85bed4', // egyturk
+  '971b689d02ff82850be64b9bb24653f4389835096654199c62780421b60ee882', // egy turk
+  'f553c4cbcb82cb85d9276e6656cf567f1280c7b40325d9a15d3cb3a90e26b4a1'  // admin egyturk
+]);
+const ADMIN_PASSWORD_SHA256 = 'b32604597b5c6ec41378b52f78e8ac62e346423541c07184550ebd7ca1486b93';
+
+async function sha256Hex(input: string): Promise<string> {
+  if (typeof window !== 'undefined' && window.crypto?.subtle) {
+    const data = new TextEncoder().encode(input);
+    const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return '';
+}
 
 const EGYTURK_MEDIA_COLLECTION = 'egyturk_media_items';
 const EGYTURK_SETTINGS_COLLECTION = 'egyturk_site_settings';
@@ -42,13 +58,40 @@ interface FirestoreErrorInfo {
   error: string;
   operationType: OperationType;
   path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo: {
+      providerId: string;
+      displayName: string | null;
+      email: string | null;
+      photoUrl: string | null;
+    }[];
+  };
 }
 
 function logFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     operationType,
-    path
+    path,
+    authInfo: {
+      userId: auth.currentUser?.uid || null,
+      email: auth.currentUser?.email || null,
+      emailVerified: auth.currentUser?.emailVerified ?? null,
+      isAnonymous: auth.currentUser?.isAnonymous ?? null,
+      tenantId: auth.currentUser?.tenantId || null,
+      providerInfo:
+        auth.currentUser?.providerData?.map(provider => ({
+          providerId: provider.providerId,
+          displayName: provider.displayName,
+          email: provider.email,
+          photoUrl: provider.photoURL
+        })) || []
+    }
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   return errInfo;
@@ -432,19 +475,24 @@ export const isInMyList = (id: string): boolean => {
 
 export const isAdminLoggedIn = (): boolean => {
   try {
+    if (auth.currentUser?.email?.toLowerCase() === OWNER_EMAIL) {
+      return true;
+    }
     return localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
   } catch {
     return false;
   }
 };
 
-export const verifyAdminLogin = (user: string, pass: string): boolean => {
+export const verifyAdminLogin = async (user: string, pass: string): Promise<boolean> => {
   const cleanUser = user.trim().toLowerCase();
-  const matchesUser =
-    cleanUser === 'egyturk' ||
-    cleanUser === 'egy turk' ||
-    cleanUser === 'admin egyturk';
-  const matchesPass = pass === ADMIN_CREDENTIALS.password;
+  const [userHash, passHash] = await Promise.all([
+    sha256Hex(cleanUser),
+    sha256Hex(pass)
+  ]);
+
+  const matchesUser = ALLOWED_ADMIN_USER_HASHES.has(userHash);
+  const matchesPass = passHash === ADMIN_PASSWORD_SHA256;
 
   if (matchesUser && matchesPass) {
     try {
@@ -457,9 +505,50 @@ export const verifyAdminLogin = (user: string, pass: string): boolean => {
   return false;
 };
 
+export const signInAdminWithGoogle = async (): Promise<{ ok: boolean; error?: string }> => {
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, provider);
+    const email = cred.user?.email?.toLowerCase() || '';
+
+    if (email !== OWNER_EMAIL) {
+      await signOut(auth).catch(() => {});
+      return {
+        ok: false,
+        error: 'هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.'
+      };
+    }
+
+    try {
+      localStorage.setItem(ADMIN_AUTH_KEY, 'true');
+    } catch {
+      // ignore
+    }
+    return { ok: true };
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      return {
+        ok: false,
+        error: `يجب إضافة الدومين (${host}) في Firebase Authentication -> Authorized domains أولاً، أو الدخول بالاسم وكلمة المرور.`
+      };
+    }
+    if (code === 'auth/popup-closed-by-user') {
+      return { ok: false, error: 'تم إلغاء نافذة تسجيل الدخول.' };
+    }
+    return {
+      ok: false,
+      error: 'تعذر تسجيل الدخول عبر جوجل حالياً. يمكنك استخدام اسم المستخدم وكلمة المرور.'
+    };
+  }
+};
+
 export const logoutAdmin = (): void => {
   try {
     localStorage.removeItem(ADMIN_AUTH_KEY);
+    signOut(auth).catch(() => {});
   } catch {
     // ignore
   }

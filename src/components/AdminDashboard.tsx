@@ -555,6 +555,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           e.stopPropagation();
                           const latestEp = getLatestEpisodeNumber(item);
                           const itemUrl = `${siteBase}${latestEp ? getEpisodeUrl(item.id, latestEp) : getMediaUrl(item.id)}`;
+                          const headline =
+                            item.type === 'series' && latestEp
+                              ? `🔥 مسلسل ${item.title} — الحلقة ${latestEp} مترجمة HD`
+                              : `🎬 فيلم ${item.title} التركي مترجم كامل HD`;
+                          const story = (item.synopsis || '').slice(0, 140).trim();
+                          const postText = [
+                            headline,
+                            item.genres?.length ? `📌 التصنيف: ${item.genres.slice(0, 3).join(' · ')}` : '',
+                            story ? `📝 ${story}...` : '',
+                            `⚡ الجودة: 1080p FHD · سيرفرات سريعة`,
+                            `▶️ للمشاهدة والتحميل مباشرة:`,
+                            itemUrl,
+                            `#ايجي_تورك #EGY_TURK #مسلسلات_تركية`
+                          ]
+                            .filter(Boolean)
+                            .join('\n');
+                          navigator.clipboard.writeText(postText);
+                          showToast(`تم نسخ منشور تليجرام جاهز لـ: ${item.title}`);
+                        }}
+                        className="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[#161620] hover:bg-sky-600/30 text-sky-300 hover:text-sky-200 border border-zinc-700 hover:border-sky-500/50 text-xs font-medium transition-all"
+                        title="نسخ منشور تليجرام / سوشيال جاهز بالرابط"
+                      >
+                        <Send className="w-3.5 h-3.5 text-sky-400" />
+                        <span className="hidden sm:inline">نشر</span>
+                      </button>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const latestEp = getLatestEpisodeNumber(item);
+                          const itemUrl = `${siteBase}${latestEp ? getEpisodeUrl(item.id, latestEp) : getMediaUrl(item.id)}`;
                           navigator.clipboard.writeText(itemUrl);
                           showToast(
                             `تم نسخ رابط الأرشفة لجوجل: ${item.title}${latestEp ? ` (الحلقة ${latestEp})` : ''}`
@@ -747,7 +778,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="p-3 rounded-xl bg-[#161620] border border-zinc-800 space-y-2">
                   <span className="font-bold text-red-300">
-                    2. إرسال الموقع إلى أدوات مشرفي المواقع (Google Search Console):
+                    2. خلاصة النشر التلقائي لقناة تليجرام (RSS Feed):
+                  </span>
+                  <p className="text-xs text-zinc-400">
+                    اربط هذا الرابط ببوت RSS في تليجرام لنشر كل حلقة جديدة تلقائياً فور إضافتها للموقع:
+                  </p>
+                  <div className="flex items-center justify-between gap-2 bg-[#0b0b10] p-2 rounded-lg border border-zinc-700 font-mono text-xs text-sky-300">
+                    <span className="truncate select-all" dir="ltr">{siteBase}/rss.xml</span>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(`${siteBase}/rss.xml`);
+                        showToast('تم نسخ رابط RSS الخاص بنشر تليجرام بنجاح!');
+                      }}
+                      className="px-2.5 py-1 rounded bg-sky-700/40 hover:bg-sky-600 text-sky-200 hover:text-white text-[11px] font-bold shrink-0"
+                    >
+                      نسخ RSS
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[#161620] border border-zinc-800 space-y-2">
+                  <span className="font-bold text-red-300">
+                    3. إرسال الموقع إلى أدوات مشرفي المواقع (Google Search Console):
                   </span>
                   <p className="text-xs text-zinc-400">
                     افتح موقع Google Search Console، واختر "إضافة موقع" (URL Prefix)، ثم ضع رابط موقعك:

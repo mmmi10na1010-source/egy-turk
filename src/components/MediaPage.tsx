@@ -331,6 +331,29 @@ export const MediaPage: React.FC<MediaPageProps> = ({
               }
               episodeResetKey={`${item.id}-${resolvedEpisode.id}`}
             />
+
+            {nextEpisode && (
+              <div className="mt-4 p-4 rounded-2xl bg-gradient-to-l from-[#1c070e] via-[#120b12] to-[#101016] border border-[#881337]/60 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+                <div className="space-y-0.5 text-center sm:text-right">
+                  <p className="text-[11px] font-bold text-rose-400">متابعة المشاهدة بدون تقطيع</p>
+                  <p className="text-sm font-black text-white">
+                    الحلقة التالية جاهزة: {item.title} — الحلقة {nextEpisode.episodeNumber}
+                  </p>
+                </div>
+
+                <a
+                  href={getEpisodeUrl(item.id, nextEpisode.episodeNumber)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateToEpisode(item, nextEpisode.episodeNumber);
+                  }}
+                  className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#dc2626] to-[#881337] hover:from-[#ef4444] hover:to-[#9F1239] text-white text-xs sm:text-sm font-black shadow-md transition-all active:scale-95"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>تشغيل الحلقة {nextEpisode.episodeNumber} الآن</span>
+                </a>
+              </div>
+            )}
           </div>
 
           <div className="p-5 rounded-2xl bg-[#0e0e14] border border-zinc-800/80 flex flex-col sm:flex-row gap-5 items-start">

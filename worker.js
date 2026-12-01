@@ -11,6 +11,45 @@ const CATEGORY_MAP = {
   turkish_movies: { tab: 'movies', label: 'أفلام تركية مترجمة' }
 };
 
+const TAB_SEO_META = {
+  home: {
+    title: 'ايجي تورك EGY TURK | موقع مشاهدة وتحميل المسلسلات والأفلام التركية المترجمة',
+    description:
+      'موقع ايجي تورك EGY TURK الرسمي لمشاهدة وتحميل أحدث المسلسلات والأفلام التركية المترجمة للعربية (دراما، أكشن، تاريخية، أفلام تركية) كاملة مجاناً وبأعلى جودة FHD.',
+    heading: 'ايجي تورك EGY TURK - أحدث المسلسلات والأفلام التركية المترجمة'
+  },
+  drama: {
+    title: 'مسلسلات دراما ورومانسية تركية مترجمة كاملة HD | ايجي تورك EGY TURK',
+    description:
+      'شاهد وحمل أحدث مسلسلات الدراما والرومانسية التركية المترجمة للعربية كاملة بجودة عالية 1080p FHD على موقع ايجي تورك EGY TURK.',
+    heading: 'مسلسلات الدراما التركية المترجمة'
+  },
+  action: {
+    title: 'مسلسلات أكشن ومافيا وإثارة تركية مترجمة HD | ايجي تورك EGY TURK',
+    description:
+      'أقوى مسلسلات الأكشن والمافيا والإثارة التركية المترجمة بجودة فائقة وسيرفرات سريعة VIP على ايجي تورك EGY TURK.',
+    heading: 'مسلسلات الأكشن والإثارة التركية المترجمة'
+  },
+  historical: {
+    title: 'مسلسلات تاريخية تركية مترجمة كاملة HD | ايجي تورك EGY TURK',
+    description:
+      'مشاهدة وتحميل المسلسلات التاريخية التركية المترجمة كاملة جميع الحلقات بجودة عالية FHD على ايجي تورك EGY TURK.',
+    heading: 'المسلسلات التاريخية التركية المترجمة'
+  },
+  movies: {
+    title: 'أفلام تركية سينمائية مترجمة كاملة 4K HD | ايجي تورك EGY TURK',
+    description:
+      'أحدث الأفلام التركية السينمائية المترجمة للعربية كاملة مجاناً بجودة عالية 1080p و 4K على منصة ايجي تورك EGY TURK.',
+    heading: 'الأفلام التركية المترجمة'
+  },
+  series: {
+    title: 'جميع المسلسلات التركية المترجمة كاملة HD | ايجي تورك EGY TURK',
+    description:
+      'تصفح ومشاهدة كافة المسلسلات التركية الجديدة والحصرية مترجمة للعربية فور نزولها على ايجي تورك EGY TURK.',
+    heading: 'المسلسلات التركية المترجمة الكاملة'
+  }
+};
+
 function parseFirestoreValue(val) {
   if (!val || typeof val !== 'object') return undefined;
   if ('stringValue' in val) return val.stringValue;
@@ -81,6 +120,29 @@ function escapeXml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+}
+
+function getLatestEpisode(item) {
+  if (!item || item.type !== 'series' || !Array.isArray(item.seasons)) return null;
+  let latest = null;
+  for (const season of item.seasons) {
+    if (!Array.isArray(season?.episodes)) continue;
+    for (const ep of season.episodes) {
+      const num = Number(ep?.episodeNumber);
+      if (!Number.isNaN(num) && (latest === null || num > latest.num)) {
+        latest = { num, ep };
+      }
+    }
+  }
+  return latest;
+}
+
+function sortByCreatedAtDesc(items) {
+  return [...items].sort((a, b) => {
+    const tA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const tB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return tB - tA;
+  });
 }
 
 function parseWatchTarget(url) {
@@ -157,7 +219,7 @@ async function fetchAllMediaItems() {
       }
     }
   }
-  return items;
+  return sortByCreatedAtDesc(items);
 }
 
 function buildSitemapXml(origin, items) {
@@ -201,6 +263,179 @@ function buildSitemapXml(origin, items) {
 
   lines.push('</urlset>');
   return lines.join('\n');
+}
+
+function buildRssXml(origin, items) {
+  const nowRfc = new Date().toUTCString();
+  const feedItems = items.slice(0, 40).map(item => {
+    const latest = getLatestEpisode(item);
+    const isSeriesEp = item.type === 'series' && latest !== null;
+    const itemTitle = isSeriesEp
+      ? `مشاهدة مسلسل ${item.title} الحلقة ${latest.num} مترجمة HD`
+      : item.type === 'series'
+        ? `مشاهدة مسلسل ${item.title} التركي مترجم كامل`
+        : `مشاهدة فيلم ${item.title} التركي مترجم كامل HD`;
+    const link = isSeriesEp
+      ? `${origin}/watch/${encodeURIComponent(item.id)}/ep/${encodeURIComponent(String(latest.num))}`
+      : `${origin}/watch/${encodeURIComponent(item.id)}`;
+    const pubDate = item.createdAt ? new Date(item.createdAt).toUTCString() : nowRfc;
+    const posterImg = normalizeImageUrl(item.posterUrl || item.backdropUrl);
+    const desc =
+      (isSeriesEp && latest.ep?.description) ||
+      item.synopsis ||
+      `مشاهدة وتحميل ${item.title} مترجم بجودة عالية FHD على موقع ايجي تورك EGY TURK.`;
+
+    return [
+      '    <item>',
+      `      <title>${escapeXml(itemTitle)}</title>`,
+      `      <link>${escapeXml(link)}</link>`,
+      `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
+      `      <pubDate>${escapeXml(pubDate)}</pubDate>`,
+      `      <description>${escapeXml(desc)}</description>`,
+      posterImg ? `      <enclosure url="${escapeXml(posterImg)}" type="image/jpeg" />` : '',
+      '    </item>'
+    ]
+      .filter(Boolean)
+      .join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    '    <title>ايجي تورك EGY TURK - أحدث الحلقات والأفلام التركية المترجمة</title>',
+    `    <link>${escapeXml(origin)}/</link>`,
+    `    <atom:link href="${escapeXml(origin)}/rss.xml" rel="self" type="application/rss+xml" />`,
+    '    <description>تحديثات الحلقات الجديدة والأفلام التركية المترجمة على منصة ايجي تورك EGY TURK</description>',
+    '    <language>ar</language>',
+    `    <lastBuildDate>${escapeXml(nowRfc)}</lastBuildDate>`,
+    ...feedItems,
+    '  </channel>',
+    '</rss>'
+  ].join('\n');
+}
+
+function injectCatalogSeoIntoHtml(html, origin, tab, items) {
+  const safeTab = TAB_SEO_META[tab] ? tab : 'home';
+  const meta = TAB_SEO_META[safeTab];
+  const canonicalUrl = safeTab === 'home' ? `${origin}/` : `${origin}/?tab=${encodeURIComponent(safeTab)}`;
+
+  let filtered = items;
+  if (safeTab === 'drama') filtered = items.filter(i => i.categoryId === 'turkish_drama');
+  else if (safeTab === 'action') filtered = items.filter(i => i.categoryId === 'turkish_action');
+  else if (safeTab === 'historical') filtered = items.filter(i => i.categoryId === 'turkish_historical');
+  else if (safeTab === 'movies') {
+    filtered = items.filter(i => i.type === 'movie' || i.categoryId === 'turkish_movies');
+  } else if (safeTab === 'series') {
+    filtered = items.filter(i => i.type === 'series');
+  }
+
+  const listSlice = filtered.slice(0, 60);
+  const itemListElements = listSlice.map((item, idx) => {
+    const latest = getLatestEpisode(item);
+    const href =
+      item.type === 'series' && latest
+        ? `${origin}/watch/${encodeURIComponent(item.id)}/ep/${encodeURIComponent(String(latest.num))}`
+        : `${origin}/watch/${encodeURIComponent(item.id)}`;
+    return {
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.title,
+      url: href
+    };
+  });
+
+  const schemaData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${origin}/#website`,
+        url: `${origin}/`,
+        name: 'ايجي تورك EGY TURK',
+        alternateName: ['ايجي تورك', 'موقع ايجي تورك', 'EGY TURK', 'egyturk'],
+        description: meta.description,
+        inLanguage: 'ar',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${origin}/?search={search_term_string}`,
+          'query-input': 'required name=search_term_string'
+        }
+      },
+      {
+        '@type': 'ItemList',
+        name: meta.heading,
+        url: canonicalUrl,
+        numberOfItems: itemListElements.length,
+        itemListElement: itemListElements
+      }
+    ]
+  };
+
+  const catalogLinksHtml = listSlice
+    .map(item => {
+      const latest = getLatestEpisode(item);
+      const itemHref = `/watch/${encodeURIComponent(item.id)}`;
+      const epHref = latest
+        ? `/watch/${encodeURIComponent(item.id)}/ep/${encodeURIComponent(String(latest.num))}`
+        : null;
+      return `<li><a href="${escapeHtml(itemHref)}" style="color:#fff;">${escapeHtml(item.title)} (${escapeHtml(item.releaseYear || 2025)})</a>${
+        epHref
+          ? ` — <a href="${escapeHtml(epHref)}" style="color:#ef4444;">الحلقة ${escapeHtml(latest.num)}</a>`
+          : ''
+      }</li>`;
+    })
+    .join('');
+
+  const rootFallbackHtml = `<div id="root"><article style="max-width:960px;margin:0 auto;padding:24px;color:#eee;"><header style="padding-bottom:16px;border-bottom:1px solid #222;"><h1 style="color:#dc2626;font-size:26px;margin:0 0 10px 0;">${escapeHtml(
+    meta.heading
+  )}</h1><p style="color:#aaa;font-size:14px;">${escapeHtml(
+    meta.description
+  )}</p></header><nav style="margin:16px 0;"><a href="/">الرئيسية</a> | <a href="/?tab=drama">دراما تركية</a> | <a href="/?tab=action">أكشن وإثارة</a> | <a href="/?tab=historical">تاريخية</a> | <a href="/?tab=movies">أفلام تركية</a> | <a href="/?tab=series">جميع المسلسلات</a></nav><section><h2>أحدث الأعمال والحلقات التركية</h2><ul style="line-height:2;">${catalogLinksHtml}</ul></section></article></div>`;
+
+  let out = html;
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(meta.title)}</title>`);
+  out = out.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta name="description" content="${escapeHtml(meta.description)}" />`
+  );
+  out = out.replace(
+    /<link\s+rel="canonical"[^>]*>/i,
+    () => `<link rel="canonical" id="egyturk-canonical-link" href="${escapeHtml(canonicalUrl)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta property="og:title" content="${escapeHtml(meta.title)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta property="og:description" content="${escapeHtml(meta.description)}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`
+  );
+
+  const safeJsonLd = JSON.stringify(schemaData).replace(/<\/script/gi, '<\\/script');
+  out = out.replace(
+    /<script\s+id="egyturk-schema-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    () => `<script id="egyturk-schema-jsonld" type="application/ld+json">${safeJsonLd}</script>`
+  );
+
+  out = out.replace(
+    /<!-- EGYTURK_SEO_ROOT_START -->[\s\S]*?<!-- EGYTURK_SEO_ROOT_END -->/i,
+    () => `<!-- EGYTURK_SEO_ROOT_START -->${rootFallbackHtml}<!-- EGYTURK_SEO_ROOT_END -->`
+  );
+
+  return out;
 }
 
 function injectSeoIntoHtml(html, origin, item, epParam) {
@@ -376,18 +611,15 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
     () => `<meta name="twitter:description" content="${escapeHtml(metaDesc)}" />`
   );
 
-  // Inject og:image & twitter:image
   const imageTags = `\n    <meta property="og:image" content="${escapeHtml(posterImg)}" />\n    <meta name="twitter:image" content="${escapeHtml(posterImg)}" />`;
   out = out.replace(/<\/head>/i, () => `${imageTags}\n  </head>`);
 
-  // Replace Schema.org JSON-LD safely
   const safeJsonLd = JSON.stringify(schemaData).replace(/<\/script/gi, '<\\/script');
   out = out.replace(
     /<script\s+id="egyturk-schema-jsonld"\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
     () => `<script id="egyturk-schema-jsonld" type="application/ld+json">${safeJsonLd}</script>`
   );
 
-  // Replace root fallback block cleanly
   out = out.replace(
     /<!-- EGYTURK_SEO_ROOT_START -->[\s\S]*?<!-- EGYTURK_SEO_ROOT_END -->/i,
     () => `<!-- EGYTURK_SEO_ROOT_START -->${rootFallbackHtml}<!-- EGYTURK_SEO_ROOT_END -->`
@@ -400,7 +632,31 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // 1. Dynamic XML Sitemap directly from Firestore
+    // 1. Dynamic robots.txt pointing to live origin Sitemap
+    if (url.pathname === '/robots.txt') {
+      const body = [
+        'User-agent: *',
+        'Allow: /',
+        '',
+        'User-agent: Googlebot',
+        'Allow: /',
+        '',
+        'User-agent: Bingbot',
+        'Allow: /',
+        '',
+        `Sitemap: ${url.origin}/sitemap.xml`,
+        ''
+      ].join('\n');
+      return new Response(body, {
+        status: 200,
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=3600'
+        }
+      });
+    }
+
+    // 2. Dynamic XML Sitemap directly from Firestore
     if (url.pathname === '/sitemap.xml') {
       try {
         const items = await fetchAllMediaItems();
@@ -420,7 +676,24 @@ export default {
       return env.ASSETS.fetch(request);
     }
 
-    // 2. Edge SSR Metadata & Crawlable HTML for /watch/* and legacy ?watch=*
+    // 3. Dynamic RSS 2.0 Feed for Telegram auto-posting bots & aggregators
+    if (url.pathname === '/rss.xml' || url.pathname === '/feed.xml') {
+      try {
+        const items = await fetchAllMediaItems();
+        const rss = buildRssXml(url.origin, items);
+        return new Response(rss, {
+          status: 200,
+          headers: {
+            'content-type': 'application/rss+xml; charset=utf-8',
+            'cache-control': 'public, max-age=300'
+          }
+        });
+      } catch {
+        // Ignore error
+      }
+    }
+
+    // 4. Edge SSR Metadata & Crawlable HTML for /watch/* and legacy ?watch=*
     const target = parseWatchTarget(url);
     if (target && target.watchId) {
       const indexReq = new Request(new URL('/index.html', url.origin).toString(), {
@@ -453,7 +726,29 @@ export default {
       });
     }
 
-    // 3. Default static assets / SPA shell
+    // 5. Edge SSR Crawlable Catalog & Metadata for Homepage / and Category Tabs (?tab=...)
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      const indexReq = new Request(new URL('/index.html', url.origin).toString(), {
+        method: 'GET',
+        headers: request.headers
+      });
+      const [assetRes, items] = await Promise.all([
+        env.ASSETS.fetch(indexReq),
+        fetchAllMediaItems().catch(() => [])
+      ]);
+      const html = await assetRes.text();
+      const tab = url.searchParams.get('tab') || 'home';
+      const seoHtml = injectCatalogSeoIntoHtml(html, url.origin, tab, items);
+      return new Response(seoHtml, {
+        status: 200,
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'public, max-age=180'
+        }
+      });
+    }
+
+    // 6. Default static assets / SPA shell
     return env.ASSETS.fetch(request);
   }
 };
