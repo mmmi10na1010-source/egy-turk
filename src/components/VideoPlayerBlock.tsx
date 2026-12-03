@@ -7,13 +7,15 @@ import {
   ChevronRight,
   Download,
   Zap,
-  ShieldCheck
+  ShieldCheck,
+  Play
 } from 'lucide-react';
 import { ServerSource, AdSettings } from '../types';
-import { AdSlot } from './AdSlot';
+import { SmartBannerAd, DEFAULT_SMARTLINK_URL } from './SmartBannerAd';
 
 interface VideoPlayerBlockProps {
   title: string;
+  posterUrl?: string;
   servers: ServerSource[];
   downloadUrl?: string;
   adSettings: AdSettings;
@@ -87,6 +89,7 @@ const isSandboxSafeAdBlockHost = (url: string): boolean =>
 
 export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
   title,
+  posterUrl,
   servers,
   downloadUrl,
   adSettings,
@@ -97,22 +100,25 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
   episodeResetKey
 }) => {
   const [selectedServerIndex, setSelectedServerIndex] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [hasStartedPlay, setHasStartedPlay] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isTheaterMode, setIsTheaterMode] = useState<boolean>(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSelectedServerIndex(0);
-    setIsLoading(true);
+    setHasStartedPlay(false);
+    setIsLoading(false);
   }, [episodeResetKey]);
 
   const currentServer: ServerSource | undefined = servers[selectedServerIndex] || servers[0];
   const resolvedStream = currentServer ? resolveStreamingUrl(currentServer.url) : { url: '', isEmbed: false };
   const hasValidStreamUrl = Boolean(resolvedStream.url && resolvedStream.url.trim());
   const isAdShieldActive = hasValidStreamUrl && isSandboxSafeAdBlockHost(resolvedStream.url);
+  const effectiveSmartlink = (adSettings?.smartlinkUrl && adSettings.smartlinkUrl.trim()) || DEFAULT_SMARTLINK_URL;
 
   useEffect(() => {
-    if (!hasValidStreamUrl) {
+    if (!hasValidStreamUrl || !hasStartedPlay) {
       setIsLoading(false);
       return;
     }
@@ -120,9 +126,15 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
       setIsLoading(false);
     }, 2000);
     return () => clearTimeout(timer);
-  }, [selectedServerIndex, episodeResetKey, hasValidStreamUrl]);
+  }, [selectedServerIndex, episodeResetKey, hasValidStreamUrl, hasStartedPlay]);
+
+  const handleStartPlayback = () => {
+    setIsLoading(true);
+    setHasStartedPlay(true);
+  };
 
   const handleServerSwitch = (index: number) => {
+    setHasStartedPlay(true);
     setIsLoading(true);
     setSelectedServerIndex(index);
   };
@@ -238,7 +250,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
             );
           })}
 
-          {downloadUrl && downloadUrl.trim() && (
+          {downloadUrl && downloadUrl.trim() ? (
             <a
               href={downloadUrl.trim()}
               target="_blank"
@@ -249,7 +261,18 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
               <Download className="w-3.5 h-3.5" />
               <span>تحميل مباشر</span>
             </a>
-          )}
+          ) : adSettings?.isEnabled !== false ? (
+            <a
+              href={effectiveSmartlink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-emerald-500/60 bg-emerald-950/50 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-bold transition-all shadow-sm active:scale-95"
+              title="تحميل سريع بجودة عالية"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>تحميل سريع FHD</span>
+            </a>
+          ) : null}
         </div>
       </div>
 
@@ -257,66 +280,93 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
         ref={videoContainerRef}
         className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-zinc-800"
       >
-        {isLoading && hasValidStreamUrl && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-none">
-            <div className="w-10 h-10 border-4 border-[#881337]/30 border-t-[#dc2626] rounded-full animate-spin mb-3" />
-            <span className="text-sm text-rose-200 font-medium">جاري تحميل البث...</span>
-          </div>
-        )}
+        {!hasStartedPlay && hasValidStreamUrl ? (
+          <button
+            type="button"
+            onClick={handleStartPlayback}
+            className="group relative w-full h-full flex flex-col items-center justify-center text-center overflow-hidden bg-[#08080c] cursor-pointer focus:outline-none"
+            aria-label={`تشغيل ${title}`}
+          >
+            {posterUrl && (
+              <img
+                src={posterUrl}
+                alt={title}
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-40 scale-105 group-hover:scale-110 transition-transform duration-700"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/40" />
 
-        {currentServer && hasValidStreamUrl ? (
-          resolvedStream.isEmbed || currentServer.type === 'embed' ? (
-            <iframe
-              key={resolvedStream.url}
-              src={resolvedStream.url}
-              title={title}
-              loading="eager"
-              className="w-full h-full border-0 bg-black"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-              allowFullScreen
-              {...(isAdShieldActive
-                ? { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation' }
-                : {})}
-              onLoad={() => setIsLoading(false)}
-            />
-          ) : (
-            <video
-              key={resolvedStream.url}
-              src={resolvedStream.url}
-              controls
-              playsInline
-              onLoadedData={() => setIsLoading(false)}
-              className="w-full h-full object-contain bg-black"
-            >
-              متصفحك لا يدعم تشغيل هذا الفيديو مباشرة.
-            </video>
-          )
+            <div className="relative z-10 flex flex-col items-center gap-3 px-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#dc2626] to-[#881337] text-white flex items-center justify-center shadow-2xl ring-4 ring-rose-500/30 group-hover:scale-110 group-active:scale-95 transition-all duration-200">
+                <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-current ml-0.5" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm sm:text-base font-black text-white drop-shadow">
+                  اضغط لبدء المشاهدة الآن (1080p FHD)
+                </p>
+                <p className="text-[11px] sm:text-xs text-rose-200/90 font-medium">
+                  {selectedServerIndex === 0 ? 'سيرفر VIP السريع' : `سيرفر ${selectedServerIndex}`} · بث مستقر ومحمي من نوافذ السيرفر
+                </p>
+              </div>
+            </div>
+          </button>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 p-8 text-center">
-            <Server className="w-12 h-12 text-red-500 mb-2" />
-            <p className="text-sm font-semibold">لا يتوفر سيرفر مشاهدة حالياً لهذا العمل.</p>
-          </div>
+          <>
+            {isLoading && hasValidStreamUrl && (
+              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-none">
+                <div className="w-10 h-10 border-4 border-[#881337]/30 border-t-[#dc2626] rounded-full animate-spin mb-3" />
+                <span className="text-sm text-rose-200 font-medium">جاري تحميل البث...</span>
+              </div>
+            )}
+
+            {currentServer && hasValidStreamUrl ? (
+              resolvedStream.isEmbed || currentServer.type === 'embed' ? (
+                <iframe
+                  key={resolvedStream.url}
+                  src={resolvedStream.url}
+                  title={title}
+                  loading="eager"
+                  className="w-full h-full border-0 bg-black"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                  allowFullScreen
+                  {...(isAdShieldActive
+                    ? { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation' }
+                    : {})}
+                  onLoad={() => setIsLoading(false)}
+                />
+              ) : (
+                <video
+                  key={resolvedStream.url}
+                  src={resolvedStream.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  onLoadedData={() => setIsLoading(false)}
+                  className="w-full h-full object-contain bg-black"
+                >
+                  متصفحك لا يدعم تشغيل هذا الفيديو مباشرة.
+                </video>
+              )
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 p-8 text-center">
+                <Server className="w-12 h-12 text-red-500 mb-2" />
+                <p className="text-sm font-semibold">لا يتوفر سيرفر مشاهدة حالياً لهذا العمل.</p>
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Adsterra Smartlink (ID: 32519662) & Custom AdSlot */}
-      <div className="mt-3 p-3 rounded-2xl bg-[#101016] border border-zinc-800/80 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <a
-            href="https://directyp.org/4/d31be90179f3df70157b4a3f55ac2970"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#280914] to-[#1a0b10] hover:from-[#3d0e1e] hover:to-[#2b0f18] border border-[#881337]/60 hover:border-red-500/70 text-rose-200 hover:text-white text-xs font-bold transition-all active:scale-95"
-          >
-            <Zap className="w-3.5 h-3.5 text-red-400 shrink-0" />
-            <span>رابط سريع إضافي للمشاهدة والتحميل (دعم الموقع)</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800/90 text-zinc-400 font-normal">إعلان</span>
-          </a>
-        </div>
-
-        {adSettings.isEnabled && adSettings.playerBannerHtml && (
-          <AdSlot htmlContent={adSettings.playerBannerHtml} label="إعلان ممول" />
-        )}
+      {/* Adsterra Smartlink & Custom Player Banner Slot */}
+      <div className="mt-3">
+        <SmartBannerAd
+          variant="player"
+          titleHint={title}
+          customHtml={adSettings.playerBannerHtml}
+          isCustomEnabled={adSettings.isEnabled}
+          smartlinkUrl={effectiveSmartlink}
+        />
       </div>
     </div>
   );

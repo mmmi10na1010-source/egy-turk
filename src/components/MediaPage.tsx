@@ -19,6 +19,7 @@ import { normalizeImageUrl, getLatestEpisodeNumber } from '../utils/imageHelper'
 import { getHomeUrl, getMediaUrl, getEpisodeUrl } from '../utils/routes';
 import { VideoPlayerBlock } from './VideoPlayerBlock';
 import { MediaCard } from './MediaCard';
+import { SmartBannerAd } from './SmartBannerAd';
 
 interface MediaPageProps {
   item: MediaItem;
@@ -321,6 +322,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({
           <div ref={playerSectionRef}>
             <VideoPlayerBlock
               title={`مشاهدة مسلسل ${item.title} الحلقة ${resolvedEpisode.episodeNumber}`}
+              posterUrl={resolvedMediaImg || resolvedPosterImg}
               servers={resolvedEpisode.servers || []}
               downloadUrl={activeDownloadUrl}
               adSettings={adSettings}
@@ -613,6 +615,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({
 
               <VideoPlayerBlock
                 title={`مشاهدة فيلم ${item.title}`}
+                posterUrl={resolvedMediaImg || resolvedPosterImg}
                 servers={item.servers || []}
                 downloadUrl={item.downloadUrl}
                 adSettings={adSettings}
@@ -622,6 +625,14 @@ export const MediaPage: React.FC<MediaPageProps> = ({
           )}
         </section>
       )}
+
+      <SmartBannerAd
+        variant="episodes"
+        titleHint={item.title}
+        customHtml={adSettings.episodesBannerHtml}
+        isCustomEnabled={adSettings.isEnabled}
+        smartlinkUrl={adSettings.smartlinkUrl}
+      />
 
       {isSeries && activeSeason && (
         <section className="p-5 sm:p-6 rounded-2xl bg-[#0e0e14] border border-zinc-800 space-y-5">

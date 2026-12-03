@@ -47,7 +47,7 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { EgyTurkIntroModal } from './components/EgyTurkIntroModal';
 import { EgyTurkLogo } from './components/EgyTurkLogo';
-import { AdSlot } from './components/AdSlot';
+import { SmartBannerAd } from './components/SmartBannerAd';
 
 import {
   Film,
@@ -709,11 +709,14 @@ export default function App() {
                   onToggleList={handleToggleWatchlist}
                 />
 
-                {adSettings.isEnabled && adSettings.homeBannerHtml && (
-                  <div className="max-w-7xl mx-auto px-4 md:px-8 my-4">
-                    <AdSlot htmlContent={adSettings.homeBannerHtml} label="إعلان ممول" />
-                  </div>
-                )}
+                <div className="max-w-7xl mx-auto px-4 md:px-8 my-5">
+                  <SmartBannerAd
+                    variant="home"
+                    customHtml={adSettings.homeBannerHtml}
+                    isCustomEnabled={adSettings.isEnabled}
+                    smartlinkUrl={adSettings.smartlinkUrl}
+                  />
+                </div>
 
                 <LatestEpisodesRow
                   items={mediaItems}
@@ -740,6 +743,14 @@ export default function App() {
                     onOpenDetails={(target) => navigateToMedia(target, false)}
                     isSavedInList={isSavedInList}
                     onToggleList={handleToggleWatchlist}
+                  />
+                </div>
+
+                <div className="max-w-7xl mx-auto px-4 md:px-8 my-5">
+                  <SmartBannerAd
+                    variant="episodes"
+                    isCustomEnabled={adSettings.isEnabled}
+                    smartlinkUrl={adSettings.smartlinkUrl}
                   />
                 </div>
 

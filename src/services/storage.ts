@@ -559,10 +559,12 @@ export const logoutAdmin = (): void => {
 };
 
 export const DEFAULT_AD_SETTINGS: AdSettings = {
-  isEnabled: false,
+  isEnabled: true,
   headerScript: '',
   playerBannerHtml: '',
-  homeBannerHtml: ''
+  homeBannerHtml: '',
+  episodesBannerHtml: '',
+  smartlinkUrl: 'https://directyp.org/4/d31be90179f3df70157b4a3f55ac2970'
 };
 
 export const getStoredAdSettings = (): AdSettings => {
@@ -571,10 +573,12 @@ export const getStoredAdSettings = (): AdSettings => {
     if (!raw) return DEFAULT_AD_SETTINGS;
     const parsed = JSON.parse(raw);
     return {
-      isEnabled: Boolean(parsed && parsed.isEnabled),
+      isEnabled: parsed?.isEnabled !== undefined ? Boolean(parsed.isEnabled) : true,
       headerScript: String((parsed && parsed.headerScript) || ''),
       playerBannerHtml: String((parsed && parsed.playerBannerHtml) || ''),
-      homeBannerHtml: String((parsed && parsed.homeBannerHtml) || '')
+      homeBannerHtml: String((parsed && parsed.homeBannerHtml) || ''),
+      episodesBannerHtml: String((parsed && parsed.episodesBannerHtml) || ''),
+      smartlinkUrl: String((parsed && parsed.smartlinkUrl) || DEFAULT_AD_SETTINGS.smartlinkUrl)
     };
   } catch {
     return DEFAULT_AD_SETTINGS;
@@ -591,7 +595,9 @@ export const subscribeToAdSettings = (onUpdate: (settings: AdSettings) => void) 
           isEnabled: Boolean(data?.isEnabled),
           headerScript: String(data?.headerScript || ''),
           playerBannerHtml: String(data?.playerBannerHtml || ''),
-          homeBannerHtml: String(data?.homeBannerHtml || '')
+          homeBannerHtml: String(data?.homeBannerHtml || ''),
+          episodesBannerHtml: String(data?.episodesBannerHtml || ''),
+          smartlinkUrl: String(data?.smartlinkUrl || DEFAULT_AD_SETTINGS.smartlinkUrl)
         };
         localStorage.setItem(ADS_STORAGE_KEY, JSON.stringify(formatted));
         onUpdate(formatted);

@@ -103,4 +103,6 @@ export interface AdSettings {
   headerScript: string;
   playerBannerHtml: string;
   homeBannerHtml: string;
+  episodesBannerHtml?: string;
+  smartlinkUrl?: string;
 }
