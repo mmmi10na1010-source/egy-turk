@@ -55,6 +55,8 @@ export const MediaPage: React.FC<MediaPageProps> = ({
   const playerSectionRef = useRef<HTMLDivElement>(null);
   const lastRecordedKeyRef = useRef<string>('');
   const [copiedUrl, setCopiedUrl] = useState<boolean>(false);
+  const [isPortraitBackdrop, setIsPortraitBackdrop] = useState<boolean>(false);
+  const [episodeFilter, setEpisodeFilter] = useState<string>('');
 
   const resolveSeasonAndEpisode = (): { season?: Season; episode?: Episode } => {
     if (!isSeries || !item.seasons || item.seasons.length === 0) {
@@ -125,6 +127,11 @@ export const MediaPage: React.FC<MediaPageProps> = ({
 
   const resolvedMediaImg = normalizeImageUrl(item.backdropUrl || item.posterUrl);
   const resolvedPosterImg = normalizeImageUrl(item.posterUrl || item.backdropUrl);
+
+  useEffect(() => {
+    setIsPortraitBackdrop(false);
+    setEpisodeFilter('');
+  }, [item.id, resolvedMediaImg]);
 
   const sortedEpisodesInSeason = (resolvedSeason || activeSeason)?.episodes
     ? [...(resolvedSeason || activeSeason)!.episodes].sort(
@@ -370,7 +377,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({
                   src={resolvedPosterImg}
                   alt={item.title}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-[center_15%]"
                 />
               )}
             </a>
@@ -402,27 +409,35 @@ export const MediaPage: React.FC<MediaPageProps> = ({
       ) : (
         <section className="space-y-6">
           <div className="relative rounded-2xl overflow-hidden bg-[#0e0e14] border border-zinc-800 shadow-2xl">
-            <div className="relative w-full h-56 sm:h-72 md:h-80 bg-[#08080b]">
+            <div className="relative w-full h-48 sm:h-72 md:h-80 lg:h-[360px] bg-[#08080b] overflow-hidden">
               {resolvedMediaImg && (
                 <img
                   src={resolvedMediaImg}
                   alt={item.title}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center brightness-75"
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    setIsPortraitBackdrop(img.naturalHeight > img.naturalWidth);
+                  }}
+                  className={`w-full h-full object-cover object-[center_20%] transition-all duration-300 ${
+                    isPortraitBackdrop
+                      ? 'scale-110 blur-xl opacity-45'
+                      : 'brightness-[0.82] contrast-[1.04]'
+                  }`}
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e14] via-[#0e0e14]/70 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0e0e14] via-[#0e0e14]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e14] via-[#0e0e14]/65 to-black/15" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0e0e14]/90 via-[#0e0e14]/35 to-transparent" />
             </div>
 
-            <div className="relative z-10 px-5 sm:px-8 pb-7 -mt-24 sm:-mt-28 flex flex-col sm:flex-row gap-6 items-start">
-              <div className="w-32 sm:w-44 aspect-[2/3] rounded-2xl overflow-hidden border-2 border-zinc-700/80 shadow-2xl bg-[#14141c] shrink-0">
+            <div className="relative z-10 px-4 sm:px-8 pb-6 sm:pb-8 -mt-14 sm:-mt-28 flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
+              <div className="w-28 sm:w-44 aspect-[2/3] rounded-2xl overflow-hidden border-2 border-zinc-700/80 shadow-2xl bg-[#14141c] shrink-0">
                 {resolvedPosterImg ? (
                   <img
                     src={resolvedPosterImg}
                     alt={item.title}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-[center_15%]"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-zinc-500">
@@ -431,7 +446,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({
                 )}
               </div>
 
-              <div className="flex-1 pt-2 sm:pt-10 space-y-4">
+              <div className="flex-1 pt-1 sm:pt-12 space-y-3.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs px-2.5 py-0.5 rounded-md bg-gradient-to-r from-[#b91c1c] to-[#881337] text-white font-black">
                     {item.type === 'movie' ? 'فيلم تركي' : 'مسلسل تركي'}
@@ -453,7 +468,7 @@ export const MediaPage: React.FC<MediaPageProps> = ({
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-white leading-tight">
+                <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-white leading-snug">
                   {item.type === 'movie'
                     ? `مشاهدة فيلم ${item.title} (${item.releaseYear}) التركي مترجم HD`
                     : `مشاهدة مسلسل ${item.title} (${item.releaseYear}) التركي كامل مترجم`}
@@ -621,25 +636,39 @@ export const MediaPage: React.FC<MediaPageProps> = ({
               </span>
             </div>
 
-            {item.seasons && item.seasons.length > 1 && (
-              <select
-                value={selectedSeasonId}
-                onChange={(e) => setSelectedSeasonId(e.target.value)}
-                className="bg-[#161620] border border-zinc-700 text-rose-200 text-xs font-bold rounded-xl px-3.5 py-2 focus:outline-none"
-              >
-                {item.seasons.map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.title} ({s.episodes?.length || 0} حلقة)
-                  </option>
-                ))}
-              </select>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {activeSeason.episodes.length > 20 && (
+                <input
+                  type="number"
+                  min={1}
+                  value={episodeFilter}
+                  onChange={(e) => setEpisodeFilter(e.target.value)}
+                  placeholder="ابحث برقم الحلقة..."
+                  className="w-36 bg-[#161620] border border-zinc-700 focus:border-[#b91c1c] rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none"
+                />
+              )}
+
+              {item.seasons && item.seasons.length > 1 && (
+                <select
+                  value={selectedSeasonId}
+                  onChange={(e) => setSelectedSeasonId(e.target.value)}
+                  className="bg-[#161620] border border-zinc-700 text-rose-200 text-xs font-bold rounded-xl px-3.5 py-2 focus:outline-none"
+                >
+                  {item.seasons.map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.title} ({s.episodes?.length || 0} حلقة)
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
             {activeSeason.episodes
               .slice()
               .sort((a, b) => (a.episodeNumber || 0) - (b.episodeNumber || 0))
+              .filter(ep => !episodeFilter.trim() || String(ep.episodeNumber).includes(episodeFilter.trim()))
               .map(ep => {
                 const epHref = getEpisodeUrl(item.id, ep.episodeNumber);
                 const isActiveEp = isEpisodeView && resolvedEpisode?.id === ep.id;

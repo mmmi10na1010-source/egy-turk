@@ -8,6 +8,7 @@ interface NavbarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   isAdmin: boolean;
+  hideAdminBar?: boolean;
   onOpenAdminLogin: () => void;
   onOpenAdminDashboard: () => void;
   onAdminLogout: () => void;
@@ -20,6 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   searchQuery,
   onSearchChange,
   isAdmin,
+  hideAdminBar = false,
   onOpenAdminLogin,
   onOpenAdminDashboard,
   onAdminLogout,
@@ -27,6 +29,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [showSearchInput, setShowSearchInput] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [activeTab, hideAdminBar]);
 
   const navLinks = [
     { id: 'home', label: 'الرئيسية' },
@@ -114,7 +120,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {isAdmin && (
+          {isAdmin && !hideAdminBar && (
             <div className="flex items-center gap-1.5">
               <button
                 onClick={onOpenAdminDashboard}

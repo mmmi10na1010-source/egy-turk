@@ -6,7 +6,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Zap
+  Zap,
+  ShieldCheck
 } from 'lucide-react';
 import { ServerSource, AdSettings } from '../types';
 import { AdSlot } from './AdSlot';
@@ -108,6 +109,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
   const currentServer: ServerSource | undefined = servers[selectedServerIndex] || servers[0];
   const resolvedStream = currentServer ? resolveStreamingUrl(currentServer.url) : { url: '', isEmbed: false };
   const hasValidStreamUrl = Boolean(resolvedStream.url && resolvedStream.url.trim());
+  const isAdShieldActive = hasValidStreamUrl && isSandboxSafeAdBlockHost(resolvedStream.url);
 
   useEffect(() => {
     if (!hasValidStreamUrl) {
@@ -116,7 +118,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
     }
     const timer = setTimeout(() => {
       setIsLoading(false);
-    }, 3500);
+    }, 2000);
     return () => clearTimeout(timer);
   }, [selectedServerIndex, episodeResetKey, hasValidStreamUrl]);
 
@@ -138,12 +140,18 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
     <div className={`w-full ${isTheaterMode ? 'max-w-none' : ''}`}>
       <div className="mb-3 p-3.5 sm:p-4 rounded-2xl bg-[#101016] border border-zinc-800/90 shadow-lg space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-zinc-800/70">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="w-2 h-2 rounded-full bg-[#dc2626]" />
             <span className="text-xs sm:text-sm font-bold text-zinc-200">سيرفرات المشاهدة السريعة:</span>
             {currentServer && (
               <span className="text-[11px] text-rose-300 font-mono hidden sm:inline">
                 ({selectedServerIndex === 0 ? 'سيرفر VIP' : `سيرفر ${selectedServerIndex}`})
+              </span>
+            )}
+            {isAdShieldActive && (
+              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-semibold">
+                <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                <span>حجب نوافذ السيرفر</span>
               </span>
             )}
           </div>
@@ -262,10 +270,11 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
               key={resolvedStream.url}
               src={resolvedStream.url}
               title={title}
+              loading="eager"
               className="w-full h-full border-0 bg-black"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
               allowFullScreen
-              {...(isSandboxSafeAdBlockHost(resolvedStream.url)
+              {...(isAdShieldActive
                 ? { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation' }
                 : {})}
               onLoad={() => setIsLoading(false)}

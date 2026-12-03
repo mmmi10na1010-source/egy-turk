@@ -16,7 +16,7 @@ import {
   onSnapshot
 } from 'firebase/firestore';
 
-export const EGYTURK_MEDIA_STORAGE_KEY = 'egyturk_media_catalog_v4';
+export const EGYTURK_MEDIA_STORAGE_KEY = 'egyturk_media_catalog_v5';
 const MY_LIST_STORAGE_KEY = 'egyturk_user_watchlist';
 const ADMIN_AUTH_KEY = 'egyturk_admin_session';
 const ADS_STORAGE_KEY = 'egyturk_ad_settings';
@@ -475,10 +475,11 @@ export const isInMyList = (id: string): boolean => {
 
 export const isAdminLoggedIn = (): boolean => {
   try {
+    localStorage.removeItem(ADMIN_AUTH_KEY);
     if (auth.currentUser?.email?.toLowerCase() === OWNER_EMAIL) {
       return true;
     }
-    return localStorage.getItem(ADMIN_AUTH_KEY) === 'true';
+    return sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true';
   } catch {
     return false;
   }
@@ -496,7 +497,8 @@ export const verifyAdminLogin = async (user: string, pass: string): Promise<bool
 
   if (matchesUser && matchesPass) {
     try {
-      localStorage.setItem(ADMIN_AUTH_KEY, 'true');
+      sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+      localStorage.removeItem(ADMIN_AUTH_KEY);
     } catch {
       // ignore
     }
@@ -521,7 +523,8 @@ export const signInAdminWithGoogle = async (): Promise<{ ok: boolean; error?: st
     }
 
     try {
-      localStorage.setItem(ADMIN_AUTH_KEY, 'true');
+      sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+      localStorage.removeItem(ADMIN_AUTH_KEY);
     } catch {
       // ignore
     }
@@ -547,6 +550,7 @@ export const signInAdminWithGoogle = async (): Promise<{ ok: boolean; error?: st
 
 export const logoutAdmin = (): void => {
   try {
+    sessionStorage.removeItem(ADMIN_AUTH_KEY);
     localStorage.removeItem(ADMIN_AUTH_KEY);
     signOut(auth).catch(() => {});
   } catch {

@@ -133,8 +133,9 @@ export const LatestEpisodesRow: React.FC<LatestEpisodesRowProps> = ({
                     src={resolvedImg}
                     alt={fullTitle}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center transform group-hover/card:scale-105 transition-transform duration-500 ease-out"
+                    className="w-full h-full object-cover object-[center_15%] transform group-hover/card:scale-105 transition-transform duration-500 ease-out"
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-[#14141b]">

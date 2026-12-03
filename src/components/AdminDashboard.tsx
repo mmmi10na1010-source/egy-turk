@@ -478,7 +478,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <img
                         src={posterImg}
                         alt={item.title}
-                        className="w-20 h-28 object-cover rounded-xl shrink-0 border border-zinc-700/60 shadow-md"
+                        className="w-20 h-28 object-cover object-[center_15%] rounded-xl shrink-0 border border-zinc-700/60 shadow-md"
                       />
                     ) : (
                       <div className="w-20 h-28 rounded-xl shrink-0 border border-zinc-700/60 bg-[#161620] flex items-center justify-center text-[10px] text-zinc-500 text-center p-1">
@@ -963,6 +963,7 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
   const [categoryId, setCategoryId] = useState<CategoryId>(initialItem?.categoryId || 'turkish_drama');
   const [synopsis, setSynopsis] = useState(initialItem?.synopsis || '');
   const [posterUrl, setPosterUrl] = useState(initialItem?.posterUrl || '');
+  const [backdropUrl, setBackdropUrl] = useState(initialItem?.backdropUrl || '');
   const [releaseYear, setReleaseYear] = useState<number | ''>(
     initialItem?.releaseYear !== undefined ? initialItem.releaseYear : 2025
   );
@@ -1348,6 +1349,8 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
         normalizeImageUrl(posterUrl.trim()) ||
         'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=600',
       backdropUrl:
+        normalizeImageUrl(backdropUrl.trim()) ||
+        normalizeImageUrl(initialItem?.backdropUrl) ||
         normalizeImageUrl(posterUrl.trim()) ||
         'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?w=1200',
       releaseYear: releaseYear ? Number(releaseYear) : new Date().getFullYear(),
@@ -1689,7 +1692,7 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
                       <img
                         src={previewPosterUrl}
                         alt="معاينة البوستر"
-                        className="w-12 h-16 object-cover rounded-lg border border-zinc-700 shadow-sm"
+                        className="w-12 h-16 object-cover object-[center_15%] rounded-lg border border-zinc-700 shadow-sm"
                         onError={(e) => {
                           (e.target as HTMLElement).style.display = 'none';
                         }}
@@ -1699,6 +1702,20 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
                       </span>
                     </div>
                   )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-zinc-300">
+                    رابط الغلاف الخلفي العريض (Backdrop URL - اختياري للعرض العريض 16:9)
+                  </label>
+                  <input
+                    type="text"
+                    value={backdropUrl}
+                    onChange={(e) => setBackdropUrl(e.target.value)}
+                    placeholder="https://... (اتركه كما هو للحفاظ على الخلفية العريضة)"
+                    dir="ltr"
+                    className="w-full bg-[#161620] border border-zinc-700 focus:border-red-500 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none"
+                  />
                 </div>
 
                 <div>

@@ -45,7 +45,8 @@ export const MediaCard: React.FC<MediaCardProps> = ({
             onError={() => setImgError(true)}
             referrerPolicy="no-referrer"
             loading="lazy"
-            className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-500 ease-out"
+            decoding="async"
+            className="w-full h-full object-cover object-[center_15%] transform group-hover:scale-105 transition-transform duration-500 ease-out"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-[#14141c] to-[#260610] text-center">

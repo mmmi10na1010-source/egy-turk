@@ -50,8 +50,6 @@
       ]
     }
     </script>
-    <!-- Adsterra Popunder Ad (ID: 32519660) -->
-    <script data-cfasync="false" src="https://aarems.org/1/79294ed8d582811a2bcf0a9381ad06a7"></script>
   </head>
   <body class="bg-[#060608] text-slate-100 antialiased selection:bg-[#881337] selection:text-white min-h-screen">
     <!-- EGYTURK_SEO_ROOT_START --><div id="root">
@@ -74,13 +72,45 @@
       </section>
     </div><!-- EGYTURK_SEO_ROOT_END -->
     <script type="module" src="/src/main.tsx"></script>
-    <!-- Adsterra Social Bar Ad (ID: 32519661) -->
-    <script data-cfasync="false" src="https://bancadeltempoidea.org/14/6f258260e9b789f7bb8aa58a6e9fdc8e"></script>
+    <!-- Staggered Non-Blocking Ad Orchestrator (Adsterra + Monetag) -->
+    <script>
+      (function () {
+        var started = false;
+        function injectTag(attrs) {
+          var s = document.createElement('script');
+          Object.keys(attrs).forEach(function (k) {
+            if (k === 'zone') s.dataset.zone = attrs[k];
+            else s.setAttribute(k, attrs[k]);
+          });
+          s.async = true;
+          (document.body || document.documentElement).appendChild(s);
+        }
+        function startAds() {
+          if (started) return;
+          started = true;
+          try {
+            if (sessionStorage.getItem('egyturk_admin_session') === 'true') return;
+          } catch (e) {}
 
-    <!-- Monetag OnClick Popunder (Zone 12379773) -->
-    <script>(function(s){s.dataset.zone='12379773',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+          // 1. Lightweight Social Bar + Monetag Vignette after UI is interactive
+          setTimeout(function () {
+            injectTag({ 'data-cfasync': 'false', src: 'https://bancadeltempoidea.org/14/6f258260e9b789f7bb8aa58a6e9fdc8e' });
+            injectTag({ zone: '12379776', src: 'https://n6wxm.com/vignette.min.js' });
+          }, 1800);
 
-    <!-- Monetag Vignette (Zone 12379776) -->
-    <script>(function(s){s.dataset.zone='12379776',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+          // 2. Primary OnClick (Monetag Zone 12379773) after browsing starts
+          setTimeout(function () {
+            injectTag({ zone: '12379773', src: 'https://al5sm.com/tag.min.js' });
+          }, 4500);
+
+          // 3. Secondary Popunder (Adsterra 32519660) staggered so two popups never collide on initial clicks
+          setTimeout(function () {
+            injectTag({ 'data-cfasync': 'false', src: 'https://aarems.org/1/79294ed8d582811a2bcf0a9381ad06a7' });
+          }, 25000);
+        }
+        if (document.readyState === 'complete') startAds();
+        else window.addEventListener('load', startAds, { once: true });
+      })();
+    </script>
   </body>
 </html>

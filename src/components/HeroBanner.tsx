@@ -19,23 +19,37 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   isSavedInList,
   onToggleList
 }) => {
+  const [isPortraitBackdrop, setIsPortraitBackdrop] = React.useState(false);
   const heroImage = normalizeImageUrl(item.backdropUrl || item.posterUrl);
   const latestEp = item.type === 'series' ? getLatestEpisodeNumber(item) : null;
   const playHref = latestEp ? getEpisodeUrl(item.id, latestEp) : getMediaUrl(item.id);
   const detailsHref = getMediaUrl(item.id);
+
+  React.useEffect(() => {
+    setIsPortraitBackdrop(false);
+  }, [heroImage]);
+
   return (
-    <section className="relative w-full h-[65vh] min-h-[480px] max-h-[680px] overflow-hidden select-none">
+    <section className="relative w-full h-[60vh] min-h-[450px] max-h-[640px] overflow-hidden select-none">
       <div className="absolute inset-0 z-0 bg-[#060608]">
         {heroImage && (
           <img
             src={heroImage}
             alt={item.title}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center scale-105 filter brightness-[0.8] contrast-[1.06]"
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              setIsPortraitBackdrop(img.naturalHeight > img.naturalWidth);
+            }}
+            className={`w-full h-full object-cover object-[center_20%] transition-all duration-500 ${
+              isPortraitBackdrop
+                ? 'scale-110 blur-xl opacity-45'
+                : 'filter brightness-[0.82] contrast-[1.05]'
+            }`}
           />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/65 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/60 to-black/20" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#060608] via-[#060608]/75 to-transparent" />
       </div>
 

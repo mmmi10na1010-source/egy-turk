@@ -130,11 +130,15 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const next = parseAppRoute();
+      setIsAdminDashboardOpen(false);
+      setIsAdminLoginOpen(false);
+      setIsIntroOpen(false);
       setRoute(next);
       if (next.mode === 'home') {
         setActiveTab(next.tab || 'home');
         setSearchQuery(next.search || '');
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -152,6 +156,9 @@ export default function App() {
   }, []);
 
   const navigateHome = useCallback((tab: string = 'home') => {
+    setIsAdminDashboardOpen(false);
+    setIsAdminLoginOpen(false);
+    setIsIntroOpen(false);
     setActiveTab(tab);
     setSearchQuery('');
     setSelectedCategoryFilter(null);
@@ -161,6 +168,9 @@ export default function App() {
   }, [pushPath]);
 
   const navigateToMedia = useCallback((item: MediaItem, autoplay = false) => {
+    setIsAdminDashboardOpen(false);
+    setIsAdminLoginOpen(false);
+    setIsIntroOpen(false);
     setSearchQuery('');
     if (autoplay && item.type === 'series') {
       const latestEp = getLatestEpisodeNumber(item);
@@ -186,6 +196,9 @@ export default function App() {
   }, [pushPath]);
 
   const navigateToEpisode = useCallback((item: MediaItem, epNumberOrId: number | string) => {
+    setIsAdminDashboardOpen(false);
+    setIsAdminLoginOpen(false);
+    setIsIntroOpen(false);
     setSearchQuery('');
     let epNumber: number | string = epNumberOrId;
 
@@ -572,6 +585,7 @@ export default function App() {
           }
         }}
         isAdmin={isAdmin}
+        hideAdminBar={isWatchRoute}
         onOpenAdminLogin={() => setIsAdminLoginOpen(true)}
         onOpenAdminDashboard={() => setIsAdminDashboardOpen(true)}
         onAdminLogout={handleAdminLogout}
@@ -823,7 +837,7 @@ export default function App() {
             </p>
           </div>
 
-          {isAdmin && (
+          {isAdmin && !isWatchRoute && (
             <div className="flex flex-wrap items-center justify-center gap-6 text-zinc-400">
               <button
                 onClick={() => setIsAdminDashboardOpen(true)}
