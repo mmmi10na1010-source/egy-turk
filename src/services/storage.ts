@@ -16,7 +16,7 @@ import {
   onSnapshot
 } from 'firebase/firestore';
 
-export const EGYTURK_MEDIA_STORAGE_KEY = 'egyturk_media_catalog_v2';
+export const EGYTURK_MEDIA_STORAGE_KEY = 'egyturk_media_catalog_v3';
 const MY_LIST_STORAGE_KEY = 'egyturk_user_watchlist';
 const ADMIN_AUTH_KEY = 'egyturk_admin_session';
 const ADS_STORAGE_KEY = 'egyturk_ad_settings';

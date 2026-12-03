@@ -81,6 +81,9 @@ const resolveStreamingUrl = (rawUrl: string): { url: string; isEmbed: boolean } 
   return { url: trimmed, isEmbed: isEmbedLikely };
 };
 
+const isSandboxSafeAdBlockHost = (url: string): boolean =>
+  /^https?:\/\/([a-z0-9-]+\.)?(arabhd\.onl|arabveturk\.com)\//i.test(url);
+
 export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
   title,
   servers,
@@ -262,6 +265,9 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
               className="w-full h-full border-0 bg-black"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
               allowFullScreen
+              {...(isSandboxSafeAdBlockHost(resolvedStream.url)
+                ? { sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation' }
+                : {})}
               onLoad={() => setIsLoading(false)}
             />
           ) : (
