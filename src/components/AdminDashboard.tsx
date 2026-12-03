@@ -799,22 +799,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                 <div className="p-3 rounded-xl bg-[#161620] border border-zinc-800 space-y-2">
                   <span className="font-bold text-red-300">
-                    3. إرسال الموقع إلى أدوات مشرفي المواقع (Google Search Console):
+                    3. إرسال الموقع والحلقات لمحركات البحث (Google + IndexNow):
                   </span>
                   <p className="text-xs text-zinc-400">
-                    افتح موقع Google Search Console، واختر "إضافة موقع" (URL Prefix)، ثم ضع رابط موقعك:
+                    افتح Google Search Console وأرسل خريطة الموقع <code className="text-emerald-300">{siteBase}/sitemap.xml</code>، أو أرسل الحلقات مباشرة لمحركات البحث عبر IndexNow:
                     <br />
                     <code className="text-red-300">{siteBase}/</code>
                   </p>
-                  <a
-                    href="https://search.google.com/search-console"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#881337] hover:bg-[#9F1239] text-white font-bold text-xs"
-                  >
-                    <span>فتح Google Search Console</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href="https://search.google.com/search-console"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#881337] hover:bg-[#9F1239] text-white font-bold text-xs"
+                    >
+                      <span>فتح Google Search Console</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const host = window.location.hostname;
+                          const urlList: string[] = [`${siteBase}/`, `${siteBase}/rss.xml`, `${siteBase}/sitemap.xml`];
+                          items.slice(0, 40).forEach(it => {
+                            urlList.push(`${siteBase}${getMediaUrl(it.id)}`);
+                            const latestEp = getLatestEpisodeNumber(it);
+                            if (latestEp) urlList.push(`${siteBase}${getEpisodeUrl(it.id, latestEp)}`);
+                          });
+                          await fetch('https://api.indexnow.org/indexnow', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                            mode: 'no-cors',
+                            body: JSON.stringify({
+                              host,
+                              key: 'egyturk9f4c2a8e1b7d3056a4e8c2f1',
+                              keyLocation: `${siteBase}/egyturk9f4c2a8e1b7d3056a4e8c2f1.txt`,
+                              urlList
+                            })
+                          });
+                          showToast(`تم إرسال ${urlList.length} رابطاً (المسلسلات وآخر الحلقات) فوراً إلى IndexNow!`);
+                        } catch {
+                          showToast('تم إرسال طلب الفهرسة لمحركات البحث.');
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs transition-colors"
+                    >
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>أرشفة فورية عبر IndexNow</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-gradient-to-b from-[#161620] to-[#0e0e14] border border-red-500/40 space-y-3">
@@ -987,14 +1022,14 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
     initialItem?.servers || [
       {
         id: 's1',
-        name: 'سيرفر 1 (سريع VIP)',
+        name: 'سيرفر 1',
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
         quality: '1080p FHD',
         type: 'direct'
       },
       {
         id: 's2',
-        name: 'سيرفر 2 (Ultra 4K)',
+        name: 'سيرفر 2',
         url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
         quality: '4K UHD',
         type: 'direct'
@@ -1017,14 +1052,14 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
             servers: [
               {
                 id: 's1',
-                name: 'سيرفر 1 (سريع VIP)',
+                name: 'سيرفر 1',
                 url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
                 quality: '1080p',
                 type: 'direct'
               },
               {
                 id: 's2',
-                name: 'سيرفر 2 (FHD)',
+                name: 'سيرفر 2',
                 url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
                 quality: '720p',
                 type: 'direct'
@@ -1123,7 +1158,7 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
       ...movieServers,
       {
         id: `s-${Date.now()}-${newIdx}`,
-        name: newIdx === 1 ? 'سيرفر VIP' : `سيرفر ${newIdx - 1}`,
+        name: `سيرفر ${newIdx}`,
         url: '',
         type: 'direct'
       }
@@ -1210,7 +1245,7 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
           servers: [
             {
               id: `s-${Date.now()}-1`,
-              name: 'سيرفر 1 (سريع VIP)',
+              name: 'سيرفر 1',
               url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
               quality: '1080p',
               type: 'direct'
@@ -1256,7 +1291,7 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
       servers: [
         {
           id: `s1-${Date.now()}`,
-          name: 'سيرفر VIP',
+          name: 'سيرفر 1',
           url: '',
           type: 'embed'
         }
@@ -1302,7 +1337,7 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
     const sNum = ep.servers.length + 1;
     ep.servers.push({
       id: `srv-${Date.now()}-${sNum}`,
-      name: sNum === 1 ? 'سيرفر VIP' : `سيرفر ${sNum - 1}`,
+      name: `سيرفر ${sNum}`,
       url: '',
       type: 'embed'
     });
@@ -1941,27 +1976,27 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
 
                     <div className="space-y-3">
                       {movieServers.map((server, sIdx) => {
-                        const isVip = sIdx === 0;
-                        const label = isVip ? 'سيرفر VIP الذهبي' : `سيرفر رقم ${sIdx}`;
+                        const isFirst = sIdx === 0;
+                        const label = `سيرفر ${sIdx + 1}`;
 
                         return (
                           <div
                             key={server.id || sIdx}
                             className={`p-3.5 rounded-2xl border transition-all ${
-                              isVip
-                                ? 'bg-amber-950/20 border-amber-500/40'
-                                : 'bg-[#161620] border-zinc-800'
+                              isFirst
+                                ? 'bg-red-950/20 border-red-500/40'
+                                : 'bg-[#161620] border-sky-500/30'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 mb-2">
                               <span
                                 className={`text-xs font-black flex items-center gap-1.5 ${
-                                  isVip ? 'text-amber-400' : 'text-red-300'
+                                  isFirst ? 'text-red-300' : 'text-sky-300'
                                 }`}
                               >
                                 <span
                                   className={`w-2 h-2 rounded-full ${
-                                    isVip ? 'bg-amber-400' : 'bg-red-500'
+                                    isFirst ? 'bg-red-500' : 'bg-sky-400'
                                   }`}
                                 />
                                 <span>{label}</span>
@@ -2230,23 +2265,23 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
                                 </div>
 
                                 {ep.servers.map((srv, srvIdx) => {
-                                  const isVip = srvIdx === 0;
-                                  const label = isVip ? 'سيرفر VIP الذهبي' : `سيرفر رقم ${srvIdx}`;
+                                  const isFirst = srvIdx === 0;
+                                  const label = `سيرفر ${srvIdx + 1}`;
 
                                   return (
                                     <div
                                       key={srv.id || srvIdx}
                                       className={`flex flex-col sm:flex-row items-center gap-2 p-2.5 rounded-xl border ${
-                                        isVip
-                                          ? 'bg-amber-950/20 border-amber-500/40'
-                                          : 'bg-[#0e0e14] border-zinc-800'
+                                        isFirst
+                                          ? 'bg-red-950/20 border-red-500/40'
+                                          : 'bg-[#0e0e14] border-sky-500/30'
                                       }`}
                                     >
                                       <span
                                         className={`text-[10px] font-black px-2 py-1 rounded-lg shrink-0 ${
-                                          isVip
-                                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50'
-                                            : 'bg-red-950/70 text-red-400 border border-red-800/80'
+                                          isFirst
+                                            ? 'bg-red-950/80 text-red-300 border border-red-700/80'
+                                            : 'bg-sky-950/80 text-sky-300 border border-sky-700/80'
                                         }`}
                                       >
                                         {label}

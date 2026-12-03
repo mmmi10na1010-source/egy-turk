@@ -6,8 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Zap,
-  ShieldCheck,
   Play
 } from 'lucide-react';
 import { ServerSource, AdSettings } from '../types';
@@ -154,18 +152,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-zinc-800/70">
           <div className="flex items-center gap-2 flex-wrap">
             <div className="w-2 h-2 rounded-full bg-[#dc2626]" />
-            <span className="text-xs sm:text-sm font-bold text-zinc-200">سيرفرات المشاهدة السريعة:</span>
-            {currentServer && (
-              <span className="text-[11px] text-rose-300 font-mono hidden sm:inline">
-                ({selectedServerIndex === 0 ? 'سيرفر VIP' : `سيرفر ${selectedServerIndex}`})
-              </span>
-            )}
-            {isAdShieldActive && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 font-semibold">
-                <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                <span>حجب نوافذ السيرفر</span>
-              </span>
-            )}
+            <span className="text-xs sm:text-sm font-bold text-zinc-200">سيرفرات المشاهدة:</span>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -222,29 +209,47 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {servers.map((server, idx) => {
             const isActive = selectedServerIndex === idx;
-            const isVip = idx === 0;
-            const label = isVip ? 'سيرفر VIP' : `سيرفر ${idx}`;
+            const serverNum = idx + 1;
+            const label = `سيرفر ${serverNum}`;
+
+            const activeClasses =
+              idx === 0
+                ? 'bg-gradient-to-r from-[#dc2626] to-[#991b1b] border-rose-400/80 text-white shadow-lg shadow-red-950/60 ring-1 ring-rose-400/30 scale-[1.02]'
+                : idx === 1
+                  ? 'bg-gradient-to-r from-[#0284c7] to-[#1d4ed8] border-sky-400/80 text-white shadow-lg shadow-sky-950/60 ring-1 ring-sky-400/30 scale-[1.02]'
+                  : 'bg-gradient-to-r from-[#7c3aed] to-[#5b21b6] border-violet-400/80 text-white shadow-lg shadow-violet-950/60 scale-[1.02]';
+
+            const inactiveClasses =
+              idx === 0
+                ? 'bg-[#171722] border-zinc-700/90 text-zinc-200 hover:border-red-500/75 hover:bg-[#241218] hover:text-white'
+                : idx === 1
+                  ? 'bg-[#171722] border-zinc-700/90 text-zinc-200 hover:border-sky-500/75 hover:bg-[#111d2d] hover:text-white'
+                  : 'bg-[#171722] border-zinc-700/90 text-zinc-200 hover:border-violet-500/75 hover:bg-[#1a152a] hover:text-white';
+
+            const dotClass =
+              isActive
+                ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)]'
+                : idx === 0
+                  ? 'bg-red-500'
+                  : idx === 1
+                    ? 'bg-sky-400'
+                    : 'bg-violet-400';
 
             return (
               <button
                 key={server.id || idx}
                 type="button"
                 onClick={() => handleServerSwitch(idx)}
-                title={server.name || label}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border text-xs font-black transition-all duration-200 active:scale-95 ${
-                  isVip
-                    ? isActive
-                      ? 'bg-[#b91c1c] border-red-400 text-white shadow-md scale-[1.03]'
-                      : 'bg-[#2a0812] border-[#b91c1c]/60 text-rose-200 hover:border-red-400 hover:bg-[#3a0b18]'
-                    : isActive
-                      ? 'bg-[#881337] border-[#9F1239] text-white shadow-md scale-[1.03]'
-                      : 'bg-[#1c0b10] border-[#881337]/60 text-zinc-200 hover:border-[#9F1239] hover:text-white hover:bg-[#2a0e17]'
+                title={label}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-[13px] font-extrabold transition-all duration-200 active:scale-95 ${
+                  isActive ? activeClasses : inactiveClasses
                 }`}
               >
-                {isVip && <Zap className="w-3.5 h-3.5 fill-current shrink-0" />}
+                <span className={`w-2 h-2 rounded-full shrink-0 transition-all ${dotClass}`} />
+                <Server className="w-3.5 h-3.5 shrink-0 opacity-90" />
                 <span>{label}</span>
               </button>
             );
@@ -306,7 +311,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
                   اضغط لبدء المشاهدة الآن (1080p FHD)
                 </p>
                 <p className="text-[11px] sm:text-xs text-rose-200/90 font-medium">
-                  {selectedServerIndex === 0 ? 'سيرفر VIP السريع' : `سيرفر ${selectedServerIndex}`} · بث مستقر ومحمي من نوافذ السيرفر
+                  سيرفر {selectedServerIndex + 1} · جودة عالية 1080p FHD · بث مباشر سريع
                 </p>
               </div>
             </div>

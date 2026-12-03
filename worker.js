@@ -3,6 +3,7 @@ const FIREBASE_API_KEY = 'AIzaSyCqudTTPdwV3Ws301pweBZ5K00n8Ax6g3c';
 const FIRESTORE_DB_ID = 'ai-studio-miflix-d0679bc1-734b-44f8-bee6-35655b5c4f62';
 const FIRESTORE_COLLECTION = 'egyturk_media_items';
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/${FIRESTORE_DB_ID}/documents`;
+const INDEXNOW_KEY = 'egyturk9f4c2a8e1b7d3056a4e8c2f1';
 
 const CATEGORY_MAP = {
   turkish_drama: { tab: 'drama', label: 'مسلسلات دراما تركية مترجمة' },
@@ -27,7 +28,7 @@ const TAB_SEO_META = {
   action: {
     title: 'مسلسلات أكشن ومافيا وإثارة تركية مترجمة HD | ايجي تورك EGY TURK',
     description:
-      'أقوى مسلسلات الأكشن والمافيا والإثارة التركية المترجمة بجودة فائقة وسيرفرات سريعة VIP على ايجي تورك EGY TURK.',
+      'أقوى مسلسلات الأكشن والمافيا والإثارة التركية المترجمة بجودة فائقة وسيرفرات سريعة بدون تقطيع على ايجي تورك EGY TURK.',
     heading: 'مسلسلات الأكشن والإثارة التركية المترجمة'
   },
   historical: {
@@ -226,7 +227,7 @@ function buildSitemapXml(origin, items) {
   const today = new Date().toISOString().slice(0, 10);
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     `  <url><loc>${escapeXml(origin)}/</loc><lastmod>${today}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
     `  <url><loc>${escapeXml(origin)}/?tab=drama</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
     `  <url><loc>${escapeXml(origin)}/?tab=action</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
@@ -240,10 +241,14 @@ function buildSitemapXml(origin, items) {
       typeof item.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(item.createdAt)
         ? item.createdAt.slice(0, 10)
         : today;
+    const posterImg = normalizeImageUrl(item.posterUrl || item.backdropUrl);
+    const imgBlock = posterImg
+      ? `<image:image><image:loc>${escapeXml(posterImg)}</image:loc><image:title>${escapeXml(item.title)}</image:title></image:image>`
+      : '';
 
     const mediaLoc = `${origin}/watch/${encodeURIComponent(item.id)}`;
     lines.push(
-      `  <url><loc>${escapeXml(mediaLoc)}</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>0.85</priority></url>`
+      `  <url><loc>${escapeXml(mediaLoc)}</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>0.90</priority>${imgBlock}</url>`
     );
 
     if (item.type === 'series' && Array.isArray(item.seasons)) {
@@ -253,8 +258,12 @@ function buildSitemapXml(origin, items) {
           const epNum = ep?.episodeNumber ?? ep?.id;
           if (epNum === undefined || epNum === null || epNum === '') continue;
           const epLoc = `${origin}/watch/${encodeURIComponent(item.id)}/ep/${encodeURIComponent(String(epNum))}`;
+          const epTitle = `مسلسل ${item.title} الحلقة ${epNum} مترجمة`;
+          const epImgBlock = posterImg
+            ? `<image:image><image:loc>${escapeXml(posterImg)}</image:loc><image:title>${escapeXml(epTitle)}</image:title></image:image>`
+            : '';
           lines.push(
-            `  <url><loc>${escapeXml(epLoc)}</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>0.80</priority></url>`
+            `  <url><loc>${escapeXml(epLoc)}</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>0.85</priority>${epImgBlock}</url>`
           );
         }
       }
@@ -442,17 +451,26 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
   const isMovie = item.type !== 'series';
   let matchedEpisode = null;
   let currentEpNumber = null;
+  let prevEpNumber = null;
+  let nextEpNumber = null;
 
   if (!isMovie && epParam && Array.isArray(item.seasons)) {
     const targetNum = Number(epParam);
     for (const season of item.seasons) {
       if (!Array.isArray(season?.episodes)) continue;
-      const found = season.episodes.find(
+      const eps = [...season.episodes].sort((a, b) => (a?.episodeNumber || 0) - (b?.episodeNumber || 0));
+      const idx = eps.findIndex(
         e => e?.episodeNumber === targetNum || String(e?.id) === String(epParam)
       );
-      if (found) {
-        matchedEpisode = found;
-        currentEpNumber = found.episodeNumber ?? epParam;
+      if (idx >= 0) {
+        matchedEpisode = eps[idx];
+        currentEpNumber = matchedEpisode.episodeNumber ?? epParam;
+        if (idx > 0 && eps[idx - 1]?.episodeNumber !== undefined) {
+          prevEpNumber = eps[idx - 1].episodeNumber;
+        }
+        if (idx < eps.length - 1 && eps[idx + 1]?.episodeNumber !== undefined) {
+          nextEpNumber = eps[idx + 1].episodeNumber;
+        }
         break;
       }
     }
@@ -464,6 +482,15 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
       : `/watch/${encodeURIComponent(item.id)}`;
   const canonicalUrl = `${origin}${canonicalPath}`;
 
+  const prevEpUrl =
+    !isMovie && prevEpNumber !== null
+      ? `${origin}/watch/${encodeURIComponent(item.id)}/ep/${encodeURIComponent(String(prevEpNumber))}`
+      : null;
+  const nextEpUrl =
+    !isMovie && nextEpNumber !== null
+      ? `${origin}/watch/${encodeURIComponent(item.id)}/ep/${encodeURIComponent(String(nextEpNumber))}`
+      : null;
+
   const pageTitle = isMovie
     ? `مشاهدة فيلم ${item.title} التركي مترجم كامل HD اون لاين | ايجي تورك EGY TURK`
     : currentEpNumber !== null
@@ -471,82 +498,125 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
       : `مشاهدة مسلسل ${item.title} التركي كامل مترجم بجودة عالية FHD | ايجي تورك EGY TURK`;
 
   const genresStr = Array.isArray(item.genres) ? item.genres.join('، ') : '';
-  const releaseYear = item.releaseYear || 2025;
+  const releaseYear = item.releaseYear || 2026;
   const metaDesc = isMovie
-    ? `مشاهدة وتحميل فيلم ${item.title} التركي (${releaseYear}) ${genresStr} مترجم كامل بجودة 1080p FHD مع سيرفرات سريعة VIP على ايجي تورك EGY TURK.`
+    ? `مشاهدة وتحميل فيلم ${item.title} التركي (${releaseYear}) ${genresStr} مترجم كامل بجودة 1080p FHD مع سيرفرات سريعة على ايجي تورك EGY TURK.`
     : currentEpNumber !== null
-      ? `مشاهدة وتحميل المسلسل التركي ${item.title} الحلقة ${currentEpNumber} (${releaseYear}) مترجمة كاملة بجودة عالية 1080p FHD على ايجي تورك EGY TURK.`
-      : `مشاهدة وتحميل المسلسل التركي ${item.title} (${releaseYear}) كامل جميع الحلقات مترجم بجودة 1080p FHD على ايجي تورك EGY TURK.`;
+      ? `مشاهدة وتحميل المسلسل التركي ${item.title} الحلقة ${currentEpNumber} (${releaseYear}) مترجمة كاملة بجودة عالية 1080p FHD بدون تقطيع على ايجي تورك EGY TURK.`
+      : `مشاهدة وتحميل المسلسل التركي ${item.title} (${releaseYear}) كامل جميع الحلقات مترجم بجودة 1080p FHD مع سيرفرات مشاهدة مباشرة على ايجي تورك EGY TURK.`;
 
   const posterImg =
     normalizeImageUrl(item.posterUrl || item.backdropUrl) || `${origin}/favicon.ico`;
+  const backdropImg = normalizeImageUrl(item.backdropUrl || item.posterUrl) || posterImg;
+  const uploadIso =
+    typeof item.createdAt === 'string' && item.createdAt
+      ? item.createdAt
+      : `${releaseYear}-01-01T00:00:00Z`;
+
+  const keywordsList = [
+    ...(Array.isArray(item.keywords) ? item.keywords : []),
+    currentEpNumber !== null ? `مسلسل ${item.title} الحلقة ${currentEpNumber}` : `مسلسل ${item.title}`,
+    currentEpNumber !== null ? `مشاهدة ${item.title} حلقة ${currentEpNumber} مترجمة` : `${item.title} مترجم`,
+    'ايجي تورك',
+    'EGY TURK'
+  ];
+  const metaKeywords = Array.from(new Set(keywordsList)).join('، ');
 
   const catInfo = CATEGORY_MAP[item.categoryId] || { tab: 'home', label: 'مسلسلات وأفلام تركية مترجمة' };
 
+  const graphNodes = [
+    {
+      '@type': isMovie ? 'Movie' : currentEpNumber !== null ? 'TVEpisode' : 'TVSeries',
+      name: isMovie
+        ? item.title
+        : currentEpNumber !== null
+          ? `${item.title} الحلقة ${currentEpNumber}`
+          : item.title,
+      alternateName: item.originalTitle || undefined,
+      headline: pageTitle,
+      episodeNumber: currentEpNumber !== null ? Number(currentEpNumber) || currentEpNumber : undefined,
+      partOfSeries: !isMovie
+        ? {
+            '@type': 'TVSeries',
+            name: item.title,
+            url: `${origin}/watch/${encodeURIComponent(item.id)}`
+          }
+        : undefined,
+      image: posterImg,
+      description: matchedEpisode?.description || item.synopsis || metaDesc,
+      datePublished: `${releaseYear}-01-01`,
+      genre: Array.isArray(item.genres) ? item.genres : undefined,
+      inLanguage: 'ar',
+      url: canonicalUrl,
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: item.rating || 8.6,
+        bestRating: 10,
+        ratingCount: item.views && item.views > 20 ? item.views : 1850
+      },
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: canonicalUrl
+      }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${origin}/` },
+        { '@type': 'ListItem', position: 2, name: catInfo.label, item: `${origin}/?tab=${catInfo.tab}` },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: item.title,
+          item: `${origin}/watch/${encodeURIComponent(item.id)}`
+        },
+        ...(currentEpNumber !== null
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 4,
+                name: `الحلقة ${currentEpNumber}`,
+                item: canonicalUrl
+              }
+            ]
+          : [])
+      ]
+    }
+  ];
+
+  if (isMovie || currentEpNumber !== null) {
+    graphNodes.push({
+      '@type': 'VideoObject',
+      name: pageTitle,
+      description: matchedEpisode?.description || metaDesc,
+      thumbnailUrl: Array.from(new Set([posterImg, backdropImg].filter(Boolean))),
+      uploadDate: uploadIso,
+      inLanguage: 'ar',
+      embedUrl: canonicalUrl,
+      url: canonicalUrl,
+      potentialAction: {
+        '@type': 'WatchAction',
+        target: canonicalUrl
+      }
+    });
+  }
+
   const schemaData = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': isMovie ? 'Movie' : currentEpNumber !== null ? 'TVEpisode' : 'TVSeries',
-        name: isMovie
-          ? item.title
-          : currentEpNumber !== null
-            ? `${item.title} الحلقة ${currentEpNumber}`
-            : item.title,
-        alternateName: item.originalTitle || undefined,
-        episodeNumber: currentEpNumber !== null ? Number(currentEpNumber) || currentEpNumber : undefined,
-        partOfSeries: !isMovie
-          ? {
-              '@type': 'TVSeries',
-              name: item.title,
-              url: `${origin}/watch/${encodeURIComponent(item.id)}`
-            }
-          : undefined,
-        image: posterImg,
-        description: matchedEpisode?.description || item.synopsis || metaDesc,
-        datePublished: `${releaseYear}-01-01`,
-        genre: Array.isArray(item.genres) ? item.genres : undefined,
-        inLanguage: 'ar',
-        url: canonicalUrl,
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: item.rating || 8.6,
-          bestRating: 10,
-          ratingCount: item.views && item.views > 20 ? item.views : 1850
-        },
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-          url: canonicalUrl
-        }
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: `${origin}/` },
-          { '@type': 'ListItem', position: 2, name: catInfo.label, item: `${origin}/?tab=${catInfo.tab}` },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: item.title,
-            item: `${origin}/watch/${encodeURIComponent(item.id)}`
-          },
-          ...(currentEpNumber !== null
-            ? [
-                {
-                  '@type': 'ListItem',
-                  position: 4,
-                  name: `الحلقة ${currentEpNumber}`,
-                  item: canonicalUrl
-                }
-              ]
-            : [])
-        ]
-      }
-    ]
+    '@graph': graphNodes
   };
+
+  let episodeNavHtml = '';
+  if (prevEpUrl || nextEpUrl) {
+    episodeNavHtml = `<nav style="margin:14px 0;">${
+      prevEpUrl ? `<a href="${escapeHtml(prevEpUrl)}">الحلقة السابقة (${escapeHtml(prevEpNumber)})</a>` : ''
+    }${prevEpUrl && nextEpUrl ? ' | ' : ''}${
+      nextEpUrl ? `<a href="${escapeHtml(nextEpUrl)}">الحلقة التالية (${escapeHtml(nextEpNumber)})</a>` : ''
+    }</nav>`;
+  }
 
   let episodeLinksHtml = '';
   if (!isMovie && Array.isArray(item.seasons)) {
@@ -573,7 +643,7 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
       : currentEpNumber !== null
         ? `مشاهدة مسلسل ${item.title} الحلقة ${currentEpNumber} مترجمة HD`
         : `مشاهدة مسلسل ${item.title} (${releaseYear}) التركي كامل مترجم`
-  )}</h1><p>${escapeHtml(matchedEpisode?.description || item.synopsis || metaDesc)}</p>${episodeLinksHtml}</article></div>`;
+  )}</h1>${episodeNavHtml}<p>${escapeHtml(matchedEpisode?.description || item.synopsis || metaDesc)}</p>${episodeLinksHtml}</article></div>`;
 
   let out = html;
 
@@ -581,6 +651,10 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
   out = out.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
     () => `<meta name="description" content="${escapeHtml(metaDesc)}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
+    () => `<meta name="keywords" content="${escapeHtml(metaKeywords)}" />`
   );
   out = out.replace(
     /<link\s+rel="canonical"[^>]*>/i,
@@ -600,7 +674,7 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
   );
   out = out.replace(
     /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
-    () => `<meta property="og:type" content="${isMovie ? 'video.movie' : 'video.tv_show'}" />`
+    () => `<meta property="og:type" content="${isMovie ? 'video.movie' : currentEpNumber !== null ? 'video.episode' : 'video.tv_show'}" />`
   );
   out = out.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
@@ -611,8 +685,21 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
     () => `<meta name="twitter:description" content="${escapeHtml(metaDesc)}" />`
   );
 
-  const imageTags = `\n    <meta property="og:image" content="${escapeHtml(posterImg)}" />\n    <meta name="twitter:image" content="${escapeHtml(posterImg)}" />`;
-  out = out.replace(/<\/head>/i, () => `${imageTags}\n  </head>`);
+  // Strip any existing og:image / twitter:image / prev / next before injecting fresh ones cleanly
+  out = out.replace(/<meta\s+property="og:image(?::alt)?"[^>]*>\s*/gi, '');
+  out = out.replace(/<meta\s+name="twitter:image"[^>]*>\s*/gi, '');
+  out = out.replace(/<link\s+rel="(?:prev|next)"[^>]*>\s*/gi, '');
+
+  const headExtra = [
+    `<meta property="og:image" content="${escapeHtml(posterImg)}" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(pageTitle)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(posterImg)}" />`,
+    prevEpUrl ? `<link rel="prev" href="${escapeHtml(prevEpUrl)}" />` : '',
+    nextEpUrl ? `<link rel="next" href="${escapeHtml(nextEpUrl)}" />` : ''
+  ]
+    .filter(Boolean)
+    .join('\n    ');
+  out = out.replace(/<\/head>/i, () => `    ${headExtra}\n  </head>`);
 
   const safeJsonLd = JSON.stringify(schemaData).replace(/<\/script/gi, '<\\/script');
   out = out.replace(
@@ -631,6 +718,17 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // 0. IndexNow Verification Key file for Bing/Yandex instant indexing
+    if (url.pathname === `/${INDEXNOW_KEY}.txt`) {
+      return new Response(INDEXNOW_KEY, {
+        status: 200,
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          'cache-control': 'public, max-age=86400'
+        }
+      });
+    }
 
     // 1. Dynamic robots.txt pointing to live origin Sitemap
     if (url.pathname === '/robots.txt') {

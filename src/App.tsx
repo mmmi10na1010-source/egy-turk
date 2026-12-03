@@ -283,18 +283,46 @@ export default function App() {
       link.setAttribute('href', href);
     };
 
+    const setRelLink = (rel: 'prev' | 'next', href: string | null) => {
+      const existing = document.querySelector(`link[rel="${rel}"][data-egyturk-nav="true"]`);
+      if (!href) {
+        if (existing) existing.remove();
+        return;
+      }
+      const linkEl = (existing || document.createElement('link')) as HTMLLinkElement;
+      linkEl.setAttribute('rel', rel);
+      linkEl.setAttribute('href', href);
+      linkEl.setAttribute('data-egyturk-nav', 'true');
+      if (!existing) document.head.appendChild(linkEl);
+    };
+
     if (activeRouteItem && route.mode !== 'home') {
       const isMovie = activeRouteItem.type === 'movie';
 
       let currentEpNumber: number | null = null;
+      let prevEpUrl: string | null = null;
+      let nextEpUrl: string | null = null;
+      let matchedEpisodeDesc = '';
+
       if (!isMovie && route.mode === 'episode' && activeRouteItem.seasons) {
         const targetNum = Number(route.epParam);
         for (const s of activeRouteItem.seasons) {
-          const found = s.episodes?.find(
+          const eps = (s.episodes || []).slice().sort((a, b) => (a.episodeNumber || 0) - (b.episodeNumber || 0));
+          const idx = eps.findIndex(
             e => e.episodeNumber === targetNum || String(e.id) === String(route.epParam)
           );
-          if (found && typeof found.episodeNumber === 'number') {
-            currentEpNumber = found.episodeNumber;
+          if (idx >= 0) {
+            const found = eps[idx];
+            if (typeof found.episodeNumber === 'number') {
+              currentEpNumber = found.episodeNumber;
+              matchedEpisodeDesc = found.description || '';
+              if (idx > 0 && eps[idx - 1]?.episodeNumber !== undefined) {
+                prevEpUrl = `${origin}${getEpisodeUrl(activeRouteItem.id, eps[idx - 1].episodeNumber)}`;
+              }
+              if (idx < eps.length - 1 && eps[idx + 1]?.episodeNumber !== undefined) {
+                nextEpUrl = `${origin}${getEpisodeUrl(activeRouteItem.id, eps[idx + 1].episodeNumber)}`;
+              }
+            }
             break;
           }
         }
@@ -313,24 +341,40 @@ export default function App() {
           : `مشاهدة مسلسل ${activeRouteItem.title} التركي كامل مترجم بجودة عالية FHD | ايجي تورك EGY TURK`;
 
       const metaDesc = isMovie
-        ? `مشاهدة وتحميل فيلم ${activeRouteItem.title} التركي (${activeRouteItem.releaseYear}) ${activeRouteItem.genres?.join('، ') || ''} مترجم كامل بجودة 1080p FHD مع روابط وسيرفرات سريعة VIP على ايجي تورك EGY TURK.`
+        ? `مشاهدة وتحميل فيلم ${activeRouteItem.title} التركي (${activeRouteItem.releaseYear}) ${activeRouteItem.genres?.join('، ') || ''} مترجم كامل بجودة 1080p FHD مع سيرفرات سريعة على ايجي تورك EGY TURK.`
         : currentEpNumber !== null
-          ? `مشاهدة وتحميل المسلسل التركي ${activeRouteItem.title} الحلقة ${currentEpNumber} (${activeRouteItem.releaseYear}) مترجمة كاملة بجودة عالية 1080p FHD مع سيرفرات مشاهدة سريعة VIP على ايجي تورك.`
-          : `مشاهدة وتحميل المسلسل التركي ${activeRouteItem.title} (${activeRouteItem.releaseYear}) كامل جميع الحلقات مترجم بجودة 1080p FHD مع سيرفرات مشاهدة مباشرة VIP على ايجي تورك.`;
+          ? `مشاهدة وتحميل المسلسل التركي ${activeRouteItem.title} الحلقة ${currentEpNumber} (${activeRouteItem.releaseYear}) مترجمة كاملة بجودة عالية 1080p FHD بدون تقطيع على ايجي تورك EGY TURK.`
+          : `مشاهدة وتحميل المسلسل التركي ${activeRouteItem.title} (${activeRouteItem.releaseYear}) كامل جميع الحلقات مترجم بجودة 1080p FHD مع سيرفرات مشاهدة مباشرة على ايجي تورك EGY TURK.`;
 
       const posterImg = activeRouteItem.posterUrl || activeRouteItem.backdropUrl || `${origin}/favicon.ico`;
+      const uploadIso =
+        typeof activeRouteItem.createdAt === 'string' && activeRouteItem.createdAt
+          ? activeRouteItem.createdAt
+          : `${activeRouteItem.releaseYear || 2026}-01-01T00:00:00Z`;
+
+      const epKeywords = [
+        ...(activeRouteItem.keywords || []),
+        currentEpNumber !== null ? `مسلسل ${activeRouteItem.title} الحلقة ${currentEpNumber}` : `مسلسل ${activeRouteItem.title}`,
+        currentEpNumber !== null ? `مشاهدة ${activeRouteItem.title} حلقة ${currentEpNumber} مترجمة` : `${activeRouteItem.title} مترجم`,
+        'ايجي تورك',
+        'EGY TURK'
+      ];
 
       document.title = pageTitle;
       setMeta('description', metaDesc);
+      setMeta('keywords', Array.from(new Set(epKeywords)).join('، '));
       setMeta('og:title', pageTitle, true);
       setMeta('og:description', metaDesc, true);
       setMeta('og:url', currentUrl, true);
       setCanonical(currentUrl);
+      setRelLink('prev', prevEpUrl);
+      setRelLink('next', nextEpUrl);
       if (posterImg) {
         setMeta('og:image', posterImg, true);
+        setMeta('og:image:alt', pageTitle, true);
         setMeta('twitter:image', posterImg);
       }
-      setMeta('og:type', isMovie ? 'video.movie' : 'video.tv_show', true);
+      setMeta('og:type', isMovie ? 'video.movie' : currentEpNumber !== null ? 'video.episode' : 'video.tv_show', true);
       setMeta('twitter:title', pageTitle);
       setMeta('twitter:description', metaDesc);
 
@@ -357,90 +401,108 @@ export default function App() {
       const catLabel = categoryNames[activeRouteItem.categoryId] || 'مسلسلات وأفلام تركية مترجمة';
       const catTab = categoryTabs[activeRouteItem.categoryId] || 'home';
 
-      const schemaData = {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': isMovie ? 'Movie' : currentEpNumber !== null ? 'TVEpisode' : 'TVSeries',
-            'name': isMovie
-              ? activeRouteItem.title
-              : currentEpNumber !== null
-                ? `${activeRouteItem.title} الحلقة ${currentEpNumber}`
-                : activeRouteItem.title,
-            'alternateName': activeRouteItem.originalTitle || undefined,
-            'headline': isMovie
-              ? activeRouteItem.title
-              : currentEpNumber !== null
-                ? `${activeRouteItem.title} الحلقة ${currentEpNumber}`
-                : activeRouteItem.title,
-            'episodeNumber': currentEpNumber ?? undefined,
-            'partOfSeries': !isMovie
-              ? {
-                  '@type': 'TVSeries',
-                  'name': activeRouteItem.title,
-                  'url': `${origin}${getMediaUrl(activeRouteItem.id)}`
-                }
-              : undefined,
-            'image': posterImg,
-            'description': activeRouteItem.synopsis,
-            'datePublished': `${activeRouteItem.releaseYear}-01-01`,
-            'genre': activeRouteItem.genres,
-            'inLanguage': 'ar',
-            'url': currentUrl,
-            'aggregateRating': {
-              '@type': 'AggregateRating',
-              'ratingValue': activeRouteItem.rating || 8.6,
-              'bestRating': 10,
-              'ratingCount':
-                activeRouteItem.views && activeRouteItem.views > 20 ? activeRouteItem.views : 1850
-            },
-            'offers': {
-              '@type': 'Offer',
-              'price': '0',
-              'priceCurrency': 'USD',
-              'availability': 'https://schema.org/InStock',
-              'url': currentUrl
-            }
-          },
-          {
-            '@type': 'BreadcrumbList',
-            'itemListElement': [
-              {
-                '@type': 'ListItem',
-                'position': 1,
-                'name': 'الرئيسية',
-                'item': `${origin}/`
-              },
-              {
-                '@type': 'ListItem',
-                'position': 2,
-                'name': catLabel,
-                'item': `${origin}${getHomeUrl(catTab)}`
-              },
-              {
-                '@type': 'ListItem',
-                'position': 3,
+      const graphNodes: Record<string, any>[] = [
+        {
+          '@type': isMovie ? 'Movie' : currentEpNumber !== null ? 'TVEpisode' : 'TVSeries',
+          'name': isMovie
+            ? activeRouteItem.title
+            : currentEpNumber !== null
+              ? `${activeRouteItem.title} الحلقة ${currentEpNumber}`
+              : activeRouteItem.title,
+          'alternateName': activeRouteItem.originalTitle || undefined,
+          'headline': pageTitle,
+          'episodeNumber': currentEpNumber ?? undefined,
+          'partOfSeries': !isMovie
+            ? {
+                '@type': 'TVSeries',
                 'name': activeRouteItem.title,
-                'item': `${origin}${getMediaUrl(activeRouteItem.id)}`
-              },
-              ...(currentEpNumber !== null
-                ? [
-                    {
-                      '@type': 'ListItem',
-                      'position': 4,
-                      'name': `الحلقة ${currentEpNumber}`,
-                      'item': currentUrl
-                    }
-                  ]
-                : [])
-            ]
+                'url': `${origin}${getMediaUrl(activeRouteItem.id)}`
+              }
+            : undefined,
+          'image': posterImg,
+          'description': matchedEpisodeDesc || activeRouteItem.synopsis || metaDesc,
+          'datePublished': `${activeRouteItem.releaseYear}-01-01`,
+          'genre': activeRouteItem.genres,
+          'inLanguage': 'ar',
+          'url': currentUrl,
+          'aggregateRating': {
+            '@type': 'AggregateRating',
+            'ratingValue': activeRouteItem.rating || 8.6,
+            'bestRating': 10,
+            'ratingCount':
+              activeRouteItem.views && activeRouteItem.views > 20 ? activeRouteItem.views : 1850
+          },
+          'offers': {
+            '@type': 'Offer',
+            'price': '0',
+            'priceCurrency': 'USD',
+            'availability': 'https://schema.org/InStock',
+            'url': currentUrl
           }
-        ]
-      };
-      script.text = JSON.stringify(schemaData);
+        },
+        {
+          '@type': 'BreadcrumbList',
+          'itemListElement': [
+            {
+              '@type': 'ListItem',
+              'position': 1,
+              'name': 'الرئيسية',
+              'item': `${origin}/`
+            },
+            {
+              '@type': 'ListItem',
+              'position': 2,
+              'name': catLabel,
+              'item': `${origin}${getHomeUrl(catTab)}`
+            },
+            {
+              '@type': 'ListItem',
+              'position': 3,
+              'name': activeRouteItem.title,
+              'item': `${origin}${getMediaUrl(activeRouteItem.id)}`
+            },
+            ...(currentEpNumber !== null
+              ? [
+                  {
+                    '@type': 'ListItem',
+                    'position': 4,
+                    'name': `الحلقة ${currentEpNumber}`,
+                    'item': currentUrl
+                  }
+                ]
+              : [])
+          ]
+        }
+      ];
+
+      if (isMovie || currentEpNumber !== null) {
+        graphNodes.push({
+          '@type': 'VideoObject',
+          'name': pageTitle,
+          'description': matchedEpisodeDesc || metaDesc,
+          'thumbnailUrl': [posterImg, activeRouteItem.backdropUrl].filter(Boolean),
+          'uploadDate': uploadIso,
+          'inLanguage': 'ar',
+          'embedUrl': currentUrl,
+          'url': currentUrl,
+          'potentialAction': {
+            '@type': 'WatchAction',
+            'target': currentUrl
+          }
+        });
+      }
+
+      script.text = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': graphNodes
+      });
     } else if (searchQuery.trim()) {
+      setRelLink('prev', null);
+      setRelLink('next', null);
       document.title = `بحث عن "${searchQuery}" - مسلسلات وأفلام تركية | ايجي تورك EGY TURK`;
     } else {
+      setRelLink('prev', null);
+      setRelLink('next', null);
       document.title = 'ايجي تورك EGY TURK | موقع مشاهدة وتحميل المسلسلات والأفلام التركية المترجمة';
       const homeDesc =
         'موقع ايجي تورك EGY TURK الرسمي لمشاهدة وتحميل أحدث المسلسلات والأفلام التركية المترجمة للعربية (دراما، أكشن، تاريخية، أفلام تركية) كاملة مجاناً وبأعلى جودة FHD.';
