@@ -2,348 +2,490 @@ import { MediaItem } from '../types';
 
 export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
   {
-    id: 'et-tr-1',
-    title: 'المؤسس عثمان',
-    originalTitle: 'Kurulus Osman',
-    type: 'series',
-    categoryId: 'turkish_historical',
-    synopsis: 'ملحمة تاريخية تركية تروي قصة الغازي عثمان بن أرطغرل وتأسيس الدولة العثمانية وسط الصراعات الكبرى والمؤامرات العسكرية.',
-    posterUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=1400&q=80',
-    releaseYear: 2025,
-    rating: 9.1,
-    ageRating: '+16',
-    genres: ['تاريخي', 'أكشن', 'مسلسل تركي'],
-    isFeatured: true,
-    views: 94500,
-    isEgyTurkOriginal: true,
-    keywords: ['مسلسل المؤسس عثمان مترجم', 'ايجي تورك المؤسس عثمان', 'مسلسلات تاريخية تركية'],
-    seasons: [
+    "id": "item-1791628634324",
+    "synopsis": "سرحات، الجراح الناجح الذي فرّ من قدره في أورفا ليعيش حياة جديدة في إسطنبول مع زوجته ملك، يُجبر على العودة إلى قريته لتسلم منصب الآغا والزواج من يلدز لإنهاء عداوة طويلة بين العائلات. ومع وصول ملك إلى القصر، يجد نفسه محاصرًا بين الحب والواجب، بينما تبدأ أسرار الماضي الدفينة بالظهور شيئًا فشيئًا لتقلب حياته رأسًا على عقب.",
+    "isFeatured": false,
+    "backdropUrl": "https://i.postimg.cc/pXXGjs4s/IMG-960d6e3a-033a-46b1-99ad-207d38aa9dc9.jpg",
+    "keywords": [
+      "مسلسل الخليفة الحلقة",
+      "مشاهدة مسلسل الخليفة الحلقة  مترجمة كاملة",
+      "تحميل مسلسل الخليفة الحلقة  1080p",
+      "الخليفة الحلقة  قصة عشق",
+      "الخليفة حلقة 1 ايجي بست",
+      "الخليفة حلقة ماي سيما",
+      "الخليفة الحلقة  بدون إعلانات",
+      "الحلقة  الخليفة",
+      "قصة عشق الخليفة",
+      "كامل ومترجم الخليفة",
+      "بدون إعلانات مزعجة الخليفة",
+      "مدبلج للعربية الخليفة"
+    ],
+    "createdAt": "2026-10-10",
+    "releaseYear": 2025,
+    "type": "series",
+    "originalTitle": "Halef",
+    "genres": [
+      "دراما",
+      "رومانسية"
+    ],
+    "seasons": [
       {
-        id: 's-et1-1',
-        seasonNumber: 1,
-        title: 'الموسم السادس',
-        episodes: [
+        "seasonNumber": 2,
+        "title": "الموسم الثاني",
+        "id": "season-1791628583339",
+        "episodes": [
           {
-            id: 'ep-et1-180',
-            episodeNumber: 180,
-            title: 'الحلقة 180',
-            description: 'مواجهة حاسمة على حدود بيزنطة وخطة عثمان الجديدة لاستعادة القلعة.',
-            duration: '2س 10د',
-            servers: [
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر VIP الذهبي',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-                quality: '1080p FHD',
-                type: 'direct'
-              },
-              {
-                id: 's2',
-                name: 'سيرفر 2 (سريع)',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-                quality: '1080p',
-                type: 'direct'
+                "name": "سيرفر VIP",
+                "url": "",
+                "id": "s1-1791628609788",
+                "type": "embed"
               }
-            ]
+            ],
+            "episodeNumber": 39,
+            "id": "ep-1791628609788-39",
+            "title": "الحلقة 39"
+          }
+        ]
+      }
+    ],
+    "posterUrl": "https://i.postimg.cc/pXXGjs4s/IMG-960d6e3a-033a-46b1-99ad-207d38aa9dc9.jpg",
+    "views": 5,
+    "title": "الخليفة",
+    "categoryId": "turkish_drama",
+    "isEgyTurkOriginal": false
+  },
+  {
+    "id": "item-1791629115011",
+    "genres": [
+      "دراما",
+      "جريمة",
+      "وأكشن"
+    ],
+    "backdropUrl": "https://i.postimg.cc/W3y37WSy/IMG-74122b43-af87-46c3-8124-38932eadab3a.jpg",
+    "synopsis": "تأتي أليا ألبورا من كندا إلى ماردين مع ابنها ذي الخمس سنوات وجثمان زوجها لتنفيذ وصيته، لكنها تجد نفسها محاصرة في أراضي عائلة ألبورا دون إمكانية المغادرة. تواجه أليا صراعات مع عائلة زوجها وسط النزاعات العشائرية والتعصب الإقطاعي، محاولةً كشف أسرار الماضي وإنقاذ ابنها في الوقت نفسه.",
+    "seasons": [
+      {
+        "id": "season-1791629058301",
+        "seasonNumber": 2,
+        "title": "الموسم الثاني",
+        "episodes": [
+          {
+            "title": "الحلقة 68",
+            "servers": [
+              {
+                "id": "s1-1791629102200",
+                "name": "سيرفر VIP",
+                "type": "embed",
+                "url": "https://cdnplus.org/1qbn8zliva8z.html"
+              }
+            ],
+            "episodeNumber": 68,
+            "id": "ep-1791629102200-68"
+          }
+        ]
+      }
+    ],
+    "keywords": [
+      "مسلسل المدينة البعيدة الموسم الثاني",
+      "مشاهدة مسلسل المدينة البعيدة الحلقة الموسم الثاني مترجمة كاملة",
+      "تحميل مسلسل المدينة البعيدة الحلقة الموسم الثاني 1080p",
+      "المدينة البعيدة الحلقة الموسم الثاني قصة عشق",
+      "المدينة البعيدة حلقة الموسم الثاني ايجي بست",
+      "المدينة البعيدة حلقة الموسم الثانيماي سيما",
+      "المدينة البعيدة الحلقة النوسم الثاني بدون إعلانات",
+      "الحلقة الموسم الثاني  المدينة البعيدة",
+      "كامل ومترجم المدينة البعيدة",
+      "قصة عشق المدينة البعيدة",
+      "مدبلج للعربية المدينة البعيدة",
+      "بدون إعلانات مزعجة المدينة البعيدة"
+    ],
+    "title": "المدينة البعيدة",
+    "releaseYear": 2024,
+    "createdAt": "2026-10-10",
+    "originalTitle": "Uzak Şehir",
+    "categoryId": "turkish_action",
+    "views": 4,
+    "type": "series",
+    "isFeatured": true,
+    "posterUrl": "https://i.postimg.cc/W3y37WSy/IMG-74122b43-af87-46c3-8124-38932eadab3a.jpg",
+    "rating": 8.5,
+    "isEgyTurkOriginal": false
+  },
+  {
+    "id": "item-1791629572453",
+    "views": 3,
+    "title": "تحت الأرض",
+    "rating": 8.5,
+    "isFeatured": false,
+    "posterUrl": "https://i.postimg.cc/g2fbN9bQ/IMG-5af8cd33-9f3f-4aa6-b167-0a689a8fb88c.jpg",
+    "backdropUrl": "https://i.postimg.cc/g2fbN9bQ/IMG-5af8cd33-9f3f-4aa6-b167-0a689a8fb88c.jpg",
+    "originalTitle": "Yeraltı",
+    "releaseYear": 2026,
+    "seasons": [
+      {
+        "id": "season-1791629556939",
+        "seasonNumber": 2,
+        "episodes": [
+          {
+            "servers": [
+              {
+                "url": "https://cdnplus.org/rn0anbhqgtag.html",
+                "type": "embed",
+                "id": "s1-1791629561614",
+                "name": "سيرفر VIP"
+              }
+            ],
+            "title": "الحلقة 18",
+            "episodeNumber": 18,
+            "id": "ep-1791629561614-18",
+            "downloadUrl": "<a href=\"https://cdnplus.org/rn0anbhqgtag.html\"><img src=\"https://cdn2-xxi.brqz.online/i/06/00006/rn0anbhqgtag_t.jpg\" border=0><br>Yeraltı 2026 S01E18</a><br>[852x480, 02:15:31]"
+          }
+        ],
+        "title": "الموسم الثاني"
+      }
+    ],
+    "synopsis": "يندفع شاب تحركه نار الثار إلى الاقتصاص ممن أبادوا عائلته، فيرتكب جريمة تغيّر مسار حياته بالكامل. يقوده انتقامه إلى السجن، حيث يجد نفسه محاطًا بإحدى أخطر شبكات الجريمة المنظمة في تركيا. بعد ثلاث سنوات، يخرج ليواجه حقيقة أقسى من السجن نفسه: المرأة التي ما زال قلبه متعلقًا بها أصبحت زوجة أقرب الناس إليه.",
+    "keywords": [
+      "مسلسل تحت الارض الموسم الثاني قصة عشق",
+      "قصة عشق تتحت الارض الموسم الثاني",
+      "مسلسل تحت الأرض الحلقة الموسم الثاني",
+      "مشاهدة مسلسل تحت الأرض الحلقة 1 مترجمة كاملة",
+      "تحميل مسلسل تحت الأرض الحلقة الموسم الثاني1080p",
+      "تحت الأرض الحلقة الموسم الثاني قصة عشق",
+      "تحت الأرض حلقة الموسم الثاني ايجي بست",
+      "تحت الأرض حلقة الموسم الثاني ماي سيما",
+      "تحت الأرض الحلقة الموسم الثاني بدون إعلانات",
+      "الحلقة الموسم الثاني تحت الأرض",
+      "قصة عشق تحت الأرض",
+      "كامل ومترجم تحت الأرض",
+      "مدبلج للعربية تحت الأرض"
+    ],
+    "createdAt": "2026-10-10",
+    "categoryId": "turkish_action",
+    "genres": [
+      "دراما",
+      "أكشن",
+      "وجريمة"
+    ],
+    "type": "series",
+    "isEgyTurkOriginal": false
+  },
+  {
+    "id": "item-1791630094801",
+    "rating": 8.5,
+    "backdropUrl": "https://i.postimg.cc/YSsR1kcY/IMG-5f058b49-f02e-448d-b38b-706ff787c7f9.jpg",
+    "title": "حبك نار",
+    "releaseYear": 2026,
+    "categoryId": "turkish_drama",
+    "views": 14,
+    "posterUrl": "https://i.postimg.cc/YSsR1kcY/IMG-5f058b49-f02e-448d-b38b-706ff787c7f9.jpg",
+    "type": "series",
+    "createdAt": "2026-10-10",
+    "isFeatured": false,
+    "originalTitle": "Sevdan Bir Ateş",
+    "keywords": [
+      "مسلسل حبك نار قصة عشق",
+      "قصة عشق حبك نار",
+      "مسلسل حبك نار الحلقة 1",
+      "مشاهدة مسلسل حبك نار الحلقة 1 مترجمة كاملة",
+      "تحميل مسلسل حبك نار الحلقة 1 1080p",
+      "حبك نار الحلقة 1 قصة عشق",
+      "حبك نار حلقة 1 ايجي بست",
+      "حبك نار حلقة 1 ماي سيما",
+      "حبك نار الحلقة 1 بدون إعلانات",
+      "الحلقة 1 حبك نار",
+      "مشاهدة وتحميل حبك نار",
+      "كامل ومترجم حبك نار",
+      "ايجي بست حبك نار",
+      "بجودة 1080p FHD حبك نار",
+      "قصة عشق حبك نار"
+    ],
+    "genres": [
+      "دراما",
+      "ورومانسية (مع طابع من الغموض والأسرار العائلية)"
+    ],
+    "synopsis": "بعد 7 سنوات من اختفاء ليلي الغامض يوم زفافهما، يجدها ميرزا صدفة في سوريا أثناء إنقاذ ابن أخته المخطوف. يدخل في مغامرة خطيرة لتهريبها إلى كابادوكيا، ليشتعل حبّهما القديم مجدداً وسط أسرار عائلية وصراعات مصيرية.",
+    "seasons": [
+      {
+        "title": "الموسم الأول",
+        "id": "s-1",
+        "episodes": [
+          {
+            "episodeNumber": 1,
+            "id": "ep-1795022102581-1",
+            "servers": [
+              {
+                "type": "embed",
+                "name": "سيرفر VIP",
+                "url": "",
+                "id": "s1-1795022102581"
+              }
+            ],
+            "title": "الحلقة 1"
           },
           {
-            id: 'ep-et1-181',
-            episodeNumber: 181,
-            title: 'الحلقة 181',
-            description: 'سقوط الخائن داخل القبيلة وانطلاق الفتوحات الكبرى.',
-            duration: '2س 15د',
-            servers: [
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر VIP الذهبي',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-                quality: '1080p FHD',
-                type: 'direct'
+                "name": "سيرفر VIP",
+                "url": "",
+                "type": "embed",
+                "id": "s1-1795022113451"
               }
-            ]
-          }
-        ]
-      }
-    ],
-    createdAt: '2025-02-20'
-  },
-  {
-    id: 'et-tr-2',
-    title: 'المدينة البعيدة',
-    originalTitle: 'Uzak Sehir',
-    type: 'series',
-    categoryId: 'turkish_drama',
-    synopsis: 'تعود عليا ألبورا من كندا إلى ماردين برفقة طفلها لتنفيذ وصية زوجها، لتجد نفسها محاصرة في صراعات العائلات وأسرار الماضي الدفينة.',
-    posterUrl: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1400&q=80',
-    releaseYear: 2025,
-    rating: 8.9,
-    ageRating: '+16',
-    genres: ['دراما تركية', 'تشويق', 'عائلي'],
-    isFeatured: false,
-    views: 81200,
-    isEgyTurkOriginal: true,
-    keywords: ['مسلسل المدينة البعيدة مترجم', 'مشاهدة المدينة البعيدة', 'دراما تركية 2025'],
-    seasons: [
-      {
-        id: 's-et2-1',
-        seasonNumber: 1,
-        title: 'الموسم الأول',
-        episodes: [
+            ],
+            "episodeNumber": 2,
+            "id": "ep-1795022113451-2",
+            "title": "الحلقة 2"
+          },
           {
-            id: 'ep-et2-24',
-            episodeNumber: 24,
-            title: 'الحلقة 24',
-            description: 'مواجهة جيهان وعليا أمام مجلس العائلة وكشف السر الخطير.',
-            duration: '2س 05د',
-            servers: [
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر VIP',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-                quality: '1080p',
-                type: 'direct'
+                "url": "",
+                "id": "s1-1795022116066",
+                "type": "embed",
+                "name": "سيرفر VIP"
               }
-            ]
-          }
-        ]
-      }
-    ],
-    createdAt: '2025-02-18'
-  },
-  {
-    id: 'et-tr-3',
-    title: 'طائر الرفراف',
-    originalTitle: 'Yali Capkini',
-    type: 'series',
-    categoryId: 'turkish_drama',
-    synopsis: 'تتشابك الأقدار بين سيران وفريد في قصر عائلة كورهان بإسطنبول وسط تقلبات الحب والغيرة وصراعات النفوذ.',
-    posterUrl: 'https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=1400&q=80',
-    releaseYear: 2025,
-    rating: 8.4,
-    ageRating: '+16',
-    genres: ['دراما', 'رومانسي', 'مسلسل تركي'],
-    isFeatured: false,
-    views: 68400,
-    isEgyTurkOriginal: false,
-    keywords: ['طائر الرفراف مترجم', 'مسلسلات رومانسية تركية', 'ايجي تورك'],
-    seasons: [
-      {
-        id: 's-et3-1',
-        seasonNumber: 1,
-        title: 'الموسم الثالث',
-        episodes: [
+            ],
+            "title": "الحلقة 3",
+            "episodeNumber": 3,
+            "id": "ep-1795022116066-3"
+          },
           {
-            id: 'ep-et3-98',
-            episodeNumber: 98,
-            title: 'الحلقة 98',
-            description: 'قرار مفاجئ يغيّر مصير القصر بالكامل.',
-            duration: '2س 00د',
-            servers: [
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر VIP',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-                quality: '1080p',
-                type: 'direct'
+                "url": "",
+                "name": "سيرفر VIP",
+                "id": "s1-1795022118485",
+                "type": "embed"
               }
-            ]
-          }
-        ]
-      }
-    ],
-    createdAt: '2025-02-15'
-  },
-  {
-    id: 'et-tr-4',
-    title: 'تحت الأرض',
-    originalTitle: 'Yeralti',
-    type: 'series',
-    categoryId: 'turkish_action',
-    synopsis: 'رحلة انتقام قاسية تقود شاباً إلى أخطر شبكات الجريمة المنظمة في تركيا قبل أن يخرج ليواجه خيانة أقرب الناس إليه.',
-    posterUrl: 'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1400&q=80',
-    releaseYear: 2026,
-    rating: 9.0,
-    ageRating: '+18',
-    genres: ['أكشن', 'جريمة', 'مافيا تركية'],
-    isFeatured: false,
-    views: 74900,
-    isEgyTurkOriginal: true,
-    keywords: ['مسلسل تحت الأرض مترجم', 'مسلسلات مافيا تركية', 'أكشن تركي'],
-    seasons: [
-      {
-        id: 's-et4-1',
-        seasonNumber: 1,
-        title: 'الموسم الأول',
-        episodes: [
+            ],
+            "title": "الحلقة 4",
+            "episodeNumber": 4,
+            "id": "ep-1795022118485-4"
+          },
           {
-            id: 'ep-et4-18',
-            episodeNumber: 18,
-            title: 'الحلقة 18',
-            description: 'مواجهة نارية في الميناء وتصفية الحسابات القديمة.',
-            duration: '1س 55د',
-            servers: [
+            "title": "الحلقة 5",
+            "id": "ep-1795022125969-5",
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر 4K Ultra',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-                quality: '4K',
-                type: 'direct'
+                "name": "سيرفر VIP",
+                "type": "embed",
+                "url": "",
+                "id": "s1-1795022125969"
               }
-            ]
-          }
-        ]
-      }
-    ],
-    createdAt: '2025-02-12'
-  },
-  {
-    id: 'et-tr-5',
-    title: 'المنظمة (تشكيلات)',
-    originalTitle: 'Teskilat',
-    type: 'series',
-    categoryId: 'turkish_action',
-    synopsis: 'فريق استخباراتي سري يخوض أخطر العمليات الخاصة لحماية الأمن القومي وكشف الشبكات الخفية حول العالم.',
-    posterUrl: 'https://images.unsplash.com/photo-1574267432553-4b4628081c31?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1400&q=80',
-    releaseYear: 2025,
-    rating: 8.8,
-    ageRating: '+16',
-    genres: ['أكشن', 'استخبارات', 'تشويق'],
-    isFeatured: false,
-    views: 61800,
-    isEgyTurkOriginal: false,
-    keywords: ['مسلسل المنظمة مترجم', 'تشكيلات مترجم', 'أكشن تركي'],
-    seasons: [
-      {
-        id: 's-et5-1',
-        seasonNumber: 5,
-        title: 'الموسم الخامس',
-        episodes: [
+            ],
+            "episodeNumber": 5
+          },
           {
-            id: 'ep-et5-134',
-            episodeNumber: 134,
-            title: 'الحلقة 134',
-            description: 'عملية إنقاذ محفوفة بالمخاطر خلف الحدود.',
-            duration: '2س 05د',
-            servers: [
+            "title": "الحلقة 6",
+            "id": "ep-1795022129277-6",
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر VIP',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-                quality: '1080p',
-                type: 'direct'
+                "id": "s1-1795022129277",
+                "name": "سيرفر VIP",
+                "url": "",
+                "type": "embed"
               }
-            ]
-          }
-        ]
-      }
-    ],
-    createdAt: '2025-02-09'
-  },
-  {
-    id: 'et-tr-6',
-    title: 'محمد الفاتح: سلطان الفتوحات',
-    originalTitle: 'Mehmed: Fetihler Sultani',
-    type: 'series',
-    categoryId: 'turkish_historical',
-    synopsis: 'ملحمة السلطان محمد الفاتح والاستعدادات الأسطورية لفتح القسطنطينية وسط تحديات السياسة والحرب.',
-    posterUrl: 'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?w=1400&q=80',
-    releaseYear: 2025,
-    rating: 9.2,
-    ageRating: '+16',
-    genres: ['تاريخي', 'حربي', 'ملحمي'],
-    isFeatured: false,
-    views: 58300,
-    isEgyTurkOriginal: true,
-    keywords: ['مسلسل محمد الفاتح مترجم', 'سلطان الفتوحات', 'مسلسلات تاريخية تركية'],
-    seasons: [
-      {
-        id: 's-et6-1',
-        seasonNumber: 2,
-        title: 'الموسم الثاني',
-        episodes: [
+            ],
+            "episodeNumber": 6
+          },
           {
-            id: 'ep-et6-38',
-            episodeNumber: 38,
-            title: 'الحلقة 38',
-            description: 'تجهيز السفن والمدافع العملاقة لبدء الحصار الكبير.',
-            duration: '2س 10د',
-            servers: [
+            "servers": [
               {
-                id: 's1',
-                name: 'سيرفر VIP',
-                url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-                quality: '1080p',
-                type: 'direct'
+                "url": "",
+                "type": "embed",
+                "id": "s1-1795022136056",
+                "name": "سيرفر VIP"
               }
-            ]
+            ],
+            "id": "ep-1795022136056-7",
+            "episodeNumber": 7,
+            "title": "الحلقة 7"
+          },
+          {
+            "title": "الحلقة 8",
+            "episodeNumber": 8,
+            "servers": [
+              {
+                "type": "embed",
+                "id": "s1-1795022138756",
+                "url": "",
+                "name": "سيرفر VIP"
+              }
+            ],
+            "id": "ep-1795022138756-8"
           }
-        ]
+        ],
+        "seasonNumber": 1
       }
     ],
-    createdAt: '2025-02-05'
+    "isEgyTurkOriginal": false
   },
   {
-    id: 'et-tr-7',
-    title: 'معجزة في الزنزانة 7',
-    originalTitle: '7. Kogustaki Mucize',
-    type: 'movie',
-    categoryId: 'turkish_movies',
-    synopsis: 'قصة إنسانية مؤثرة لأب يعاني من إعاقة ذهنية يُسجن ظلماً بتهمة لم يرتكبها، لتتحول الزنزانة السابعة إلى معجزة أمل لأجل ابنته الصغيرة.',
-    posterUrl: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=1400&q=80',
-    releaseYear: 2020,
-    rating: 9.0,
-    ageRating: '+13',
-    genres: ['دراما تركية', 'إنساني', 'فيلم تركي'],
-    duration: '2س 12د',
-    isFeatured: false,
-    views: 87600,
-    isEgyTurkOriginal: false,
-    keywords: ['فيلم معجزة في الزنزانة 7 مترجم', 'أفلام تركية مترجمة', 'ايجي تورك'],
-    servers: [
+    "id": "item-1791630550816",
+    "title": "هذا البحر سوف يفيض",
+    "keywords": [
+      "مسلسل هذا البحر سوف يفيض الموسم الثاني قصة عشق",
+      "مسلسل هذا البحر سوف يفيض الموسم الاول قصة عشق",
+      "قصة عشق هذا البحر سوف يفيض",
+      "مسلسل هذا البحر سوف يفيض الحلقة الموسم الثاني",
+      "مشاهدة مسلسل هذا البحر سوف يفيض الحلقة الموسم الاول و الثاني مترجمة كاملة",
+      "تحميل مسلسل هذا البحر سوف يفيض الحلقة الموسم الثاني 1080p",
+      "هذا البحر سوف يفيض الحلقة الموسم الثانيقصة عشق",
+      "هذا البحر سوف يفيض حلقة الموسم الثاني ايجي بست",
+      "هذا البحر سوف يفيض حلقة 1 ماي سيما",
+      "هذا البحر سوف يفيض الحلقة 1 بدون إعلانات",
+      "الحلقة 1 هذا البحر سوف يفيض"
+    ],
+    "views": 0,
+    "createdAt": "2026-10-10",
+    "originalTitle": "Taşacak Bu Deniz",
+    "type": "series",
+    "categoryId": "turkish_drama",
+    "synopsis": "تشتعل الأحداث بصراع طويل الأمد بين عائلة مُرتونا وعائلة كوتشاري، حيث تتحرك خيوطه بين الانتقام والطمع والحب والخيانة وتتعقد الأمور بعد ظهور شخصية إيليني، الفتاة القادمة من أثينا للبحث عن جذورها، والتي تفتح أبوابًا ماضية مغلقة. كما أن خروج \"شريف\" زوج إسمي من السجن يشعل التوتر ويقلب موازين القوى.",
+    "seasons": [
       {
-        id: 'srv-et7-1',
-        name: 'سيرفر VIP الذهبي',
-        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        quality: '1080p FHD',
-        type: 'direct'
+        "episodes": [
+          {
+            "title": "الحلقة 34",
+            "episodeNumber": 34,
+            "servers": [
+              {
+                "name": "سيرفر VIP",
+                "id": "s1-1791630546887",
+                "type": "embed",
+                "url": ""
+              }
+            ],
+            "id": "ep-1791630546887-34"
+          }
+        ],
+        "title": "الموسم الثاني",
+        "id": "season-1791630538542",
+        "seasonNumber": 2
       }
     ],
-    createdAt: '2025-01-28'
+    "isFeatured": false,
+    "backdropUrl": "https://i.postimg.cc/W1McWWp0/IMG-38a32356-e02d-46e8-9fa4-0c07bcfb1d53.jpg",
+    "releaseYear": 2025,
+    "genres": [
+      "دراما",
+      "تشويق"
+    ],
+    "posterUrl": "https://i.postimg.cc/W1McWWp0/IMG-38a32356-e02d-46e8-9fa4-0c07bcfb1d53.jpg",
+    "isEgyTurkOriginal": false
   },
   {
-    id: 'et-tr-8',
-    title: 'الرماد الأخير (كول)',
-    originalTitle: 'Kul',
-    type: 'movie',
-    categoryId: 'turkish_movies',
-    synopsis: 'تتغير حياة زوجة ناشر كتب هادئة بالكامل عندما تبدأ في قراءة مخطوطة رواية غامضة تكشف خيالات وأسراراً تقلب زواجها رأساً على عقب.',
-    posterUrl: 'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=600&q=80',
-    backdropUrl: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=1400&q=80',
-    releaseYear: 2024,
-    rating: 8.3,
-    ageRating: '+16',
-    genres: ['دراما', 'غموض', 'فيلم تركي'],
-    duration: '1س 40د',
-    isFeatured: false,
-    views: 52100,
-    isEgyTurkOriginal: true,
-    keywords: ['فيلم الرماد مترجم', 'افلام تركية جديدة 2024', 'فيلم تركي مترجم'],
-    servers: [
+    "id": "item-1791630992250",
+    "releaseYear": 2026,
+    "views": 0,
+    "originalTitle": "Muhtemel Aşk",
+    "categoryId": "turkish_drama",
+    "title": "حب محتمل",
+    "backdropUrl": "https://i.postimg.cc/hGzyZh1r/IMG-2aaa581f-abef-4b11-9d06-3512e8b1dc61.jpg",
+    "type": "series",
+    "seasons": [
       {
-        id: 'srv-et8-1',
-        name: 'سيرفر 1 (FHD)',
-        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-        quality: '1080p',
-        type: 'direct'
+        "episodes": [
+          {
+            "title": "الحلقة 18",
+            "servers": [
+              {
+                "id": "s1-1791630981642",
+                "url": "",
+                "type": "embed",
+                "name": "سيرفر VIP"
+              }
+            ],
+            "episodeNumber": 18,
+            "id": "ep-1791630981642-18"
+          }
+        ],
+        "title": "الموسم الأول",
+        "id": "s-1",
+        "seasonNumber": 1
       }
     ],
-    createdAt: '2025-01-22'
+    "posterUrl": "https://i.postimg.cc/hGzyZh1r/IMG-2aaa581f-abef-4b11-9d06-3512e8b1dc61.jpg",
+    "keywords": [
+      "حب محتمل الحلقة 18 قصة عشق",
+      "قصة عشق حب محتمل",
+      "حب محتمل قصة عشق مترجم",
+      "مسلسل حب محتمل قصة عشق",
+      "مسلسل حب محتمل الحلقة 1",
+      "مشاهدة مسلسل حب محتمل الحلقة 1 مترجمة كاملة",
+      "تحميل مسلسل حب محتمل الحلقة 1 1080p",
+      "حب محتمل الحلقة 1 قصة عشق",
+      "حب محتمل حلقة 1 ايجي بست",
+      "حب محتمل حلقة 1 ماي سيما",
+      "حب محتمل الحلقة 1 بدون إعلانات",
+      "الحلقة 1 حب محتمل",
+      "كامل ومترجم حب محتمل",
+      "بدون إعلانات مزعجة حب محتمل",
+      "مدبلج للعربية حب محتمل"
+    ],
+    "createdAt": "2026-10-10",
+    "genres": [
+      "كوميدي",
+      "رومانسي",
+      "ودراما اجتماعية"
+    ],
+    "synopsis": "تدور الأحداث حول شخصية \"دفنه\" التي تجاوزت الثلاثين من عمرها، وشقت طريقها في الحياة المهنية بعصامية وقوة لتعتمد على نفسها. ورغم نجاح شعورها بالقوة والاستقرار، تدرك كم هي متعبة وتحتاج للحب، لتجد نفسها ولأول مرة تقع في الحب عندما يعترض طريقها رجلان يقلبان حياتها رأساً على عقب.",
+    "isFeatured": false,
+    "isEgyTurkOriginal": false
+  },
+  {
+    "id": "item-1791631603059",
+    "synopsis": "تتناول قصة رجل الأعمال الناجح \"سرحات\" الذي بُني عالمه على الصصدق والثقة، حتى يكتشف أن زوجته \"بيراك\" كانت تخفي عنه سرًا كبيرًا لسنوات. وقبل أن يواجهها، تتعرض لحادث مأساوي يدخلها في غيبوبة طويلة، تاركة خلفها أسرارًا تهدد تماسك الأسرة. وفي أثناء محاولة سرحات ترتيب حياته المنهارة، تقتحم عالمه \"زينب\"، وهي شابة جريئة وصريحة من حي فقير.",
+    "createdAt": "2026-10-10",
+    "seasons": [
+      {
+        "title": "الموسم الثاني",
+        "episodes": [
+          {
+            "episodeNumber": 38,
+            "servers": [
+              {
+                "type": "embed",
+                "id": "s1-1791631600803",
+                "url": "",
+                "name": "سيرفر VIP"
+              }
+            ],
+            "title": "الحلقة 38",
+            "id": "ep-1791631600803-38"
+          }
+        ],
+        "id": "season-1791631570238",
+        "seasonNumber": 2
+      }
+    ],
+    "categoryId": "turkish_drama",
+    "keywords": [
+      "مسلسل ورود وذنوب قصة عشم الموسم الثاني و الاول",
+      "قصة عشق ورود وذنوب الموسم الثاني و الاول",
+      "قصة عشق ورود وذنوبمسلسل ورود وذنوب الحلقة الموسم الثاني",
+      "مشاهدة مسلسل ورود وذنوب الحلقة الموسم الثاني مترجمة كاملة",
+      "تحميل مسلسل ورود وذنوب الحلقة الموسم الثاني 1080p",
+      "ورود وذنوب الحلقة 1 قصة عشق",
+      "ورود وذنوب حلقة الموسم الثاني ايجي بست",
+      "ورود وذنوب حلقة 1 ماي سيما",
+      "ورود وذنوب الحلقة الموسم الثاني بدون إعلانات",
+      "الحلقة الموسم الثاني ورود وذنوب"
+    ],
+    "posterUrl": "https://i.postimg.cc/NMGyf2PY/images.jpg",
+    "type": "series",
+    "releaseYear": 2025,
+    "isFeatured": false,
+    "genres": [
+      "دراما",
+      "تشويق"
+    ],
+    "backdropUrl": "https://i.postimg.cc/NMGyf2PY/images.jpg",
+    "title": "ورود وذنوب",
+    "originalTitle": "Güller ve Günahlar",
+    "views": 0,
+    "isEgyTurkOriginal": false
   }
 ];
