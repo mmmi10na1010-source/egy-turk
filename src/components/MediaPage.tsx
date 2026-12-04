@@ -626,13 +626,14 @@ export const MediaPage: React.FC<MediaPageProps> = ({
         </section>
       )}
 
-      <SmartBannerAd
-        variant="episodes"
-        titleHint={item.title}
-        customHtml={adSettings.episodesBannerHtml}
-        isCustomEnabled={adSettings.isEnabled}
-        smartlinkUrl={adSettings.smartlinkUrl}
-      />
+      {adSettings.isEnabled && adSettings.episodesBannerHtml?.trim() && (
+        <SmartBannerAd
+          variant="episodes"
+          titleHint={item.title}
+          customHtml={adSettings.episodesBannerHtml}
+          isCustomEnabled={adSettings.isEnabled}
+        />
+      )}
 
       {isSeries && activeSeason && (
         <section className="p-5 sm:p-6 rounded-2xl bg-[#0e0e14] border border-zinc-800 space-y-5">

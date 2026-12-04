@@ -771,14 +771,15 @@ export default function App() {
                   onToggleList={handleToggleWatchlist}
                 />
 
-                <div className="max-w-7xl mx-auto px-4 md:px-8 my-5">
-                  <SmartBannerAd
-                    variant="home"
-                    customHtml={adSettings.homeBannerHtml}
-                    isCustomEnabled={adSettings.isEnabled}
-                    smartlinkUrl={adSettings.smartlinkUrl}
-                  />
-                </div>
+                {adSettings.isEnabled && adSettings.homeBannerHtml?.trim() && (
+                  <div className="max-w-7xl mx-auto px-4 md:px-8 my-5">
+                    <SmartBannerAd
+                      variant="home"
+                      customHtml={adSettings.homeBannerHtml}
+                      isCustomEnabled={adSettings.isEnabled}
+                    />
+                  </div>
+                )}
 
                 <LatestEpisodesRow
                   items={mediaItems}
@@ -808,13 +809,15 @@ export default function App() {
                   />
                 </div>
 
-                <div className="max-w-7xl mx-auto px-4 md:px-8 my-5">
-                  <SmartBannerAd
-                    variant="episodes"
-                    isCustomEnabled={adSettings.isEnabled}
-                    smartlinkUrl={adSettings.smartlinkUrl}
-                  />
-                </div>
+                {adSettings.isEnabled && adSettings.episodesBannerHtml?.trim() && (
+                  <div className="max-w-7xl mx-auto px-4 md:px-8 my-5">
+                    <SmartBannerAd
+                      variant="episodes"
+                      customHtml={adSettings.episodesBannerHtml}
+                      isCustomEnabled={adSettings.isEnabled}
+                    />
+                  </div>
+                )}
 
                 <div id="section-turkish_historical">
                   <CategoryRow

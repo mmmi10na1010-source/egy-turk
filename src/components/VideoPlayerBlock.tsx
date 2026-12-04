@@ -9,7 +9,7 @@ import {
   Play
 } from 'lucide-react';
 import { ServerSource, AdSettings } from '../types';
-import { SmartBannerAd, DEFAULT_SMARTLINK_URL } from './SmartBannerAd';
+import { SmartBannerAd } from './SmartBannerAd';
 
 interface VideoPlayerBlockProps {
   title: string;
@@ -113,7 +113,6 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
   const resolvedStream = currentServer ? resolveStreamingUrl(currentServer.url) : { url: '', isEmbed: false };
   const hasValidStreamUrl = Boolean(resolvedStream.url && resolvedStream.url.trim());
   const isAdShieldActive = hasValidStreamUrl && isSandboxSafeAdBlockHost(resolvedStream.url);
-  const effectiveSmartlink = (adSettings?.smartlinkUrl && adSettings.smartlinkUrl.trim()) || DEFAULT_SMARTLINK_URL;
 
   useEffect(() => {
     if (!hasValidStreamUrl || !hasStartedPlay) {
@@ -255,7 +254,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
             );
           })}
 
-          {downloadUrl && downloadUrl.trim() ? (
+          {downloadUrl && downloadUrl.trim() && (
             <a
               href={downloadUrl.trim()}
               target="_blank"
@@ -266,18 +265,7 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
               <Download className="w-3.5 h-3.5" />
               <span>تحميل مباشر</span>
             </a>
-          ) : adSettings?.isEnabled !== false ? (
-            <a
-              href={effectiveSmartlink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-emerald-500/60 bg-emerald-950/50 hover:bg-emerald-600 text-emerald-300 hover:text-white text-xs font-bold transition-all shadow-sm active:scale-95"
-              title="تحميل سريع بجودة عالية"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>تحميل سريع FHD</span>
-            </a>
-          ) : null}
+          )}
         </div>
       </div>
 
@@ -363,16 +351,16 @@ export const VideoPlayerBlock: React.FC<VideoPlayerBlockProps> = ({
         )}
       </div>
 
-      {/* Adsterra Smartlink & Custom Player Banner Slot */}
-      <div className="mt-3">
-        <SmartBannerAd
-          variant="player"
-          titleHint={title}
-          customHtml={adSettings.playerBannerHtml}
-          isCustomEnabled={adSettings.isEnabled}
-          smartlinkUrl={effectiveSmartlink}
-        />
-      </div>
+      {adSettings?.isEnabled && adSettings?.playerBannerHtml?.trim() && (
+        <div className="mt-3">
+          <SmartBannerAd
+            variant="player"
+            titleHint={title}
+            customHtml={adSettings.playerBannerHtml}
+            isCustomEnabled={adSettings.isEnabled}
+          />
+        </div>
+      )}
     </div>
   );
 };
