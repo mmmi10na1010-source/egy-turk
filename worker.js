@@ -400,7 +400,7 @@ function injectCatalogSeoIntoHtml(html, origin, tab, items) {
     meta.heading
   )}</h1><p style="color:#aaa;font-size:14px;">${escapeHtml(
     meta.description
-  )}</p></header><nav style="margin:16px 0;"><a href="/">الرئيسية</a> | <a href="/?tab=drama">دراما تركية</a> | <a href="/?tab=action">أكشن وإثارة</a> | <a href="/?tab=historical">تاريخية</a> | <a href="/?tab=movies">أفلام تركية</a> | <a href="/?tab=series">جميع المسلسلات</a></nav><section><h2>أحدث الأعمال والحلقات التركية</h2><ul style="line-height:2;">${catalogLinksHtml}</ul></section></article></div>`;
+  )}</p></header><nav style="margin:16px 0;"><a href="/">الرئيسية</a> | <a href="/?tab=drama">دراما تركية</a> | <a href="/?tab=action">أكشن وإثارة</a> | <a href="/?tab=historical">تاريخية</a> | <a href="/?tab=movies">أفلام تركية</a> | <a href="/?tab=series">جميع المسلسلات</a> | <a href="https://egyflix.mmmi10na1010.workers.dev/">EGYFLIX أفلام ومسلسلات أجنبية</a></nav><section><h2>أحدث الأعمال والحلقات التركية</h2><ul style="line-height:2;">${catalogLinksHtml}</ul></section></article></div>`;
 
   let out = html;
   out = out.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(meta.title)}</title>`);

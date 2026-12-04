@@ -1378,11 +1378,32 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
                 "type": "embed"
               }
             ]
+          },
+          {
+            "id": "ep-item-1793000101006-11",
+            "episodeNumber": 11,
+            "title": "الحلقة 11",
+            "duration": "2:00:00",
+            "description": "مشاهدة مسلسل حيث تشرق الشمس الحلقة 11 مترجمة كاملة HD أون لاين بجودة عالية على ايجي تورك EGY TURK.",
+            "servers": [
+              {
+                "id": "s1-item-1793000101006-11",
+                "name": "سيرفر 1",
+                "url": "https://arabhd.onl/embed-d5g4091xa613.html",
+                "type": "embed"
+              },
+              {
+                "id": "s2-item-1793000101006-11",
+                "name": "سيرفر 2",
+                "url": "https://arabveturk.com/embed-l57nk6fonqpz.html",
+                "type": "embed"
+              }
+            ]
           }
         ]
       }
     ],
-    "createdAt": "2026-12-03T11:35:00.000Z"
+    "createdAt": "2026-12-03T22:18:20.000Z"
   },
   {
     "id": "item-1793000101007",
@@ -1654,11 +1675,32 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
                 "type": "embed"
               }
             ]
+          },
+          {
+            "id": "ep-item-1793000101007-12",
+            "episodeNumber": 12,
+            "title": "الحلقة 12",
+            "duration": "2:00:00",
+            "description": "مشاهدة مسلسل الكرامة الحلقة 12 مترجمة كاملة HD أون لاين بجودة عالية على ايجي تورك EGY TURK.",
+            "servers": [
+              {
+                "id": "s1-item-1793000101007-12",
+                "name": "سيرفر 1",
+                "url": "https://arabhd.onl/embed-s0gznrvzhx87.html",
+                "type": "embed"
+              },
+              {
+                "id": "s2-item-1793000101007-12",
+                "name": "سيرفر 2",
+                "url": "https://arabveturk.com/embed-z7rw57tisz8q.html",
+                "type": "embed"
+              }
+            ]
           }
         ]
       }
     ],
-    "createdAt": "2026-12-03T11:30:00.000Z"
+    "createdAt": "2026-12-03T23:18:46.000Z"
   },
   {
     "id": "item-1793000101008",
@@ -6539,7 +6581,7 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
     "title": "حب محتمل",
     "views": 0,
     "isEgyTurkOriginal": false,
-    "createdAt": "2026-10-10",
+    "createdAt": "2026-12-03T22:04:06.000Z",
     "seasons": [
       {
         "seasonNumber": 1,
@@ -6978,6 +7020,27 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
                 "type": "embed",
                 "id": "s2-1791630992250-23",
                 "name": "سيرفر 2"
+              }
+            ]
+          },
+          {
+            "id": "ep-item-1791630992250-24",
+            "episodeNumber": 24,
+            "title": "الحلقة 24",
+            "duration": "2:00:00",
+            "description": "مشاهدة مسلسل حب محتمل الحلقة 24 مترجمة كاملة HD أون لاين بجودة عالية على ايجي تورك EGY TURK.",
+            "servers": [
+              {
+                "id": "s1-item-1791630992250-24",
+                "name": "سيرفر 1",
+                "url": "https://arabhd.onl/embed-7ygjsokxzwbb.html",
+                "type": "embed"
+              },
+              {
+                "id": "s2-item-1791630992250-24",
+                "name": "سيرفر 2",
+                "url": "https://arabveturk.com/embed-vlhzhcszxwlc.html",
+                "type": "embed"
               }
             ]
           }
@@ -21309,7 +21372,7 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
     "isFeatured": false,
     "isEgyTurkOriginal": false,
     "views": 0,
-    "createdAt": "2026-10-09T11:00:00",
+    "createdAt": "2026-12-03T21:28:44.000Z",
     "seasons": [
       {
         "id": "season-1792000101013",
@@ -21806,6 +21869,27 @@ export const INITIAL_MEDIA_ITEMS: MediaItem[] = [
                 "id": "s2-1792000101013-26",
                 "name": "سيرفر 2",
                 "url": "https://arabveturk.com/embed-odb6bznx5aqi.html",
+                "type": "embed"
+              }
+            ]
+          },
+          {
+            "id": "ep-item-1792000101013-27",
+            "episodeNumber": 27,
+            "title": "الحلقة 27",
+            "duration": "2:00:00",
+            "description": "مشاهدة مسلسل أنت من أحب الحلقة 27 مترجمة كاملة HD أون لاين بجودة عالية على ايجي تورك EGY TURK.",
+            "servers": [
+              {
+                "id": "s1-item-1792000101013-27",
+                "name": "سيرفر 1",
+                "url": "https://arabhd.onl/embed-8tddcosvv3d7.html",
+                "type": "embed"
+              },
+              {
+                "id": "s2-item-1792000101013-27",
+                "name": "سيرفر 2",
+                "url": "https://arabveturk.com/embed-4xuw33a5klik.html",
                 "type": "embed"
               }
             ]
