@@ -151,9 +151,11 @@ export async function saveSingleMediaItemToCloud(item: MediaItem): Promise<void>
     throw new Error('العمل المطلوب حفظه غير صالح أو يفتقد لمعرف ID.');
   }
 
+  const nowIso = new Date().toISOString();
   const normalizedItem: MediaItem = {
     ...item,
-    createdAt: item.createdAt || new Date().toISOString()
+    createdAt: item.createdAt || nowIso,
+    updatedAt: nowIso
   };
 
   const cleanItem = sanitizeForFirestore(normalizedItem);
@@ -227,8 +229,8 @@ function normalizeMediaItem(data: any): MediaItem | null {
 
 function sortMediaItems(items: MediaItem[]): MediaItem[] {
   return [...items].sort((a, b) => {
-    const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-    const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    const dateA = (a.updatedAt || a.createdAt) ? new Date(a.updatedAt || a.createdAt).getTime() : 0;
+    const dateB = (b.updatedAt || b.createdAt) ? new Date(b.updatedAt || b.createdAt).getTime() : 0;
     return dateB - dateA;
   });
 }

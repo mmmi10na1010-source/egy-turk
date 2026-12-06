@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ايجي تورك EGY TURK | موقع مشاهدة وتحميل المسلسلات والأفلام التركية المترجمة</title>
     <meta name="description" content="موقع ايجي تورك EGY TURK الرسمي لمشاهدة وتحميل أحدث المسلسلات والأفلام التركية المترجمة (دراما، أكشن، تاريخي، رومانسي) كاملة مجاناً وبأعلى جودة FHD." />
-    <meta name="keywords" content="ايجي تورك, موقع ايجي تورك, EGY TURK, egy turk, egyturk, مسلسلات تركية مترجمة, افلام تركية مترجمة, قصة عشق, مسلسلات تركية تاريخية, مسلسلات اكشن تركية, دراما تركية" />
+    <meta name="keywords" content="ايجي تورك, إيجي تورك, موقع ايجي تورك, موقع إيجي تورك, EGY TURK, egy turk, egyturk, مسلسلات تركية مترجمة, افلام تركية مترجمة, قصة عشق, مسلسلات تركية تاريخية, مسلسلات اكشن تركية, دراما تركية" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <link rel="canonical" id="egyturk-canonical-link" href="https://egy-turk.mmmi10na1010.workers.dev/" />
@@ -38,7 +38,7 @@
           "@id": "/#website",
           "url": "/",
           "name": "ايجي تورك EGY TURK",
-          "alternateName": ["ايجي تورك", "موقع ايجي تورك", "EGY TURK", "egyturk", "EgyTurk"],
+          "alternateName": ["ايجي تورك", "إيجي تورك", "موقع ايجي تورك", "موقع إيجي تورك", "EGY TURK", "egyturk", "EgyTurk"],
           "description": "موقع ايجي تورك EGY TURK الرسمي لمشاهدة أحدث المسلسلات والأفلام التركية المترجمة",
           "inLanguage": "ar",
           "potentialAction": {
@@ -51,7 +51,12 @@
           "@type": "Organization",
           "@id": "/#organization",
           "name": "ايجي تورك EGY TURK",
-          "url": "/"
+          "url": "/",
+          "sameAs": [
+            "https://kube-movie.mmmi10na1010.workers.dev/",
+            "https://egyflix.mmmi10na1010.workers.dev/",
+            "https://egy-anime.mmmi10na1010.workers.dev/"
+          ]
         }
       ]
     }
@@ -78,6 +83,13 @@
       </section>
     </div><!-- EGYTURK_SEO_ROOT_END -->
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+        });
+      }
+    </script>
     <!-- Fast Non-Blocking Ad Orchestrator (Adsterra + Monetag) -->
     <script>
       (function () {

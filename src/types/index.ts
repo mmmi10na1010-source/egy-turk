@@ -90,6 +90,7 @@ export interface MediaItem {
   downloadUrl?: string;
   seasons?: Season[];
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface AdminUser {

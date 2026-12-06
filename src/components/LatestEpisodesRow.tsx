@@ -46,7 +46,7 @@ export const LatestEpisodesRow: React.FC<LatestEpisodesRowProps> = ({
 
         allEps.sort((a, b) => b.num - a.num);
 
-        const top = allEps.slice(0, 2);
+        const top = allEps.slice(0, 1);
         top.forEach(ep => {
           list.push({
             item,
@@ -58,7 +58,14 @@ export const LatestEpisodesRow: React.FC<LatestEpisodesRowProps> = ({
       }
     });
 
-    return list.sort((a, b) => b.episodeNumber - a.episodeNumber).slice(0, 16);
+    return list
+      .sort((a, b) => {
+        const tA = (a.item.updatedAt || a.item.createdAt) ? new Date(a.item.updatedAt || a.item.createdAt).getTime() : 0;
+        const tB = (b.item.updatedAt || b.item.createdAt) ? new Date(b.item.updatedAt || b.item.createdAt).getTime() : 0;
+        if (tB !== tA) return tB - tA;
+        return b.episodeNumber - a.episodeNumber;
+      })
+      .slice(0, 18);
   }, [items]);
 
   const scroll = (direction: 'left' | 'right') => {

@@ -1400,7 +1400,8 @@ const OrganizedMediaEditorModal: React.FC<OrganizedMediaEditorModalProps> = ({
       downloadUrl: downloadUrl.trim() || undefined,
       servers: type === 'movie' ? movieServers : undefined,
       seasons: type === 'series' ? seasons : undefined,
-      createdAt: initialItem?.createdAt || new Date().toISOString().slice(0, 10)
+      createdAt: initialItem?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
 
     onSave(saved);

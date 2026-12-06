@@ -362,7 +362,7 @@ function injectCatalogSeoIntoHtml(html, origin, tab, items) {
         '@id': `${origin}/#website`,
         url: `${origin}/`,
         name: 'ايجي تورك EGY TURK',
-        alternateName: ['ايجي تورك', 'موقع ايجي تورك', 'EGY TURK', 'egyturk'],
+        alternateName: ['ايجي تورك', 'إيجي تورك', 'موقع ايجي تورك', 'موقع إيجي تورك', 'EGY TURK', 'egyturk', 'EgyTurk'],
         description: meta.description,
         inLanguage: 'ar',
         potentialAction: {
@@ -370,6 +370,17 @@ function injectCatalogSeoIntoHtml(html, origin, tab, items) {
           target: `${origin}/?search={search_term_string}`,
           'query-input': 'required name=search_term_string'
         }
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${origin}/#organization`,
+        name: 'ايجي تورك EGY TURK',
+        url: `${origin}/`,
+        sameAs: [
+          'https://kube-movie.mmmi10na1010.workers.dev/',
+          'https://egyflix.mmmi10na1010.workers.dev/',
+          'https://egy-anime.mmmi10na1010.workers.dev/'
+        ]
       },
       {
         '@type': 'ItemList',
@@ -400,7 +411,7 @@ function injectCatalogSeoIntoHtml(html, origin, tab, items) {
     meta.heading
   )}</h1><p style="color:#aaa;font-size:14px;">${escapeHtml(
     meta.description
-  )}</p></header><nav style="margin:16px 0;"><a href="/">الرئيسية</a> | <a href="/?tab=drama">دراما تركية</a> | <a href="/?tab=action">أكشن وإثارة</a> | <a href="/?tab=historical">تاريخية</a> | <a href="/?tab=movies">أفلام تركية</a> | <a href="/?tab=series">جميع المسلسلات</a> | <a href="https://egyflix.mmmi10na1010.workers.dev/">EGYFLIX أفلام ومسلسلات أجنبية</a></nav><section><h2>أحدث الأعمال والحلقات التركية</h2><ul style="line-height:2;">${catalogLinksHtml}</ul></section></article></div>`;
+  )}</p></header><nav style="margin:16px 0;"><a href="/">الرئيسية</a> | <a href="/?tab=drama">دراما تركية</a> | <a href="/?tab=action">أكشن وإثارة</a> | <a href="/?tab=historical">تاريخية</a> | <a href="/?tab=movies">أفلام تركية</a> | <a href="/?tab=series">جميع المسلسلات</a> | <a href="https://kube-movie.mmmi10na1010.workers.dev/">KuBe Movie كيوبي موفي</a> | <a href="https://egyflix.mmmi10na1010.workers.dev/">EGYFLIX ايجي فليكس</a> | <a href="https://egy-anime.mmmi10na1010.workers.dev/">EgyAnime ايجي أنمي</a></nav><section><h2>أحدث الأعمال والحلقات التركية</h2><ul style="line-height:2;">${catalogLinksHtml}</ul></section></article></div>`;
 
   let out = html;
   out = out.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(meta.title)}</title>`);
@@ -718,6 +729,27 @@ function injectSeoIntoHtml(html, origin, item, epParam) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // -1. Monetag Service Worker route
+    if (url.pathname === '/sw.js') {
+      const swBody = [
+        'self.options = {',
+        '    "domain": "5gvci.com",',
+        '    "zoneId": 12379756',
+        '}',
+        'self.lary = ""',
+        "importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')",
+        ''
+      ].join('\n');
+      return new Response(swBody, {
+        status: 200,
+        headers: {
+          'content-type': 'application/javascript; charset=utf-8',
+          'service-worker-allowed': '/',
+          'cache-control': 'no-cache, no-store, must-revalidate'
+        }
+      });
+    }
 
     // 0. IndexNow Verification Key file for Bing/Yandex instant indexing
     if (url.pathname === `/${INDEXNOW_KEY}.txt`) {

@@ -2,7 +2,35 @@ import React, { useState } from 'react';
 import { Search, Shield, LogOut, Menu, X, ArrowUpLeft } from 'lucide-react';
 import { EgyTurkLogo } from './EgyTurkLogo';
 
-const EGYFLIX_B4_URL = 'https://egyflix.mmmi10na1010.workers.dev/';
+const SISTER_SITES = [
+  {
+    id: 'kubemovie',
+    url: 'https://kube-movie.mmmi10na1010.workers.dev/',
+    first: 'KuBe',
+    second: 'Movie',
+    secondClass: 'text-[#D4A373]',
+    labelAr: 'عربي وأجنبي',
+    title: 'منصة كيوبي موفي KuBe Movie - أفلام ومسلسلات عربية وأجنبية'
+  },
+  {
+    id: 'egyflix',
+    url: 'https://egyflix.mmmi10na1010.workers.dev/',
+    first: 'EGY',
+    second: 'FLIX',
+    secondClass: 'text-[#ef4444]',
+    labelAr: 'أجنبي',
+    title: 'منصة ايجي فليكس EGYFLIX - أفلام ومسلسلات أجنبية وانميشن'
+  },
+  {
+    id: 'egyanime',
+    url: 'https://egy-anime.mmmi10na1010.workers.dev/',
+    first: 'Egy',
+    second: 'Anime',
+    secondClass: 'text-neutral-200',
+    labelAr: 'أنمي',
+    title: 'منصة ايجي أنمي EgyAnime - مسلسلات وأفلام الأنمي المترجمة'
+  }
+];
 
 interface NavbarProps {
   activeTab: string;
@@ -49,11 +77,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-40 w-full bg-[#060608]/95 backdrop-blur-md border-b border-zinc-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-6 shrink-0">
+        <div className="flex items-center gap-4 shrink-0">
           <EgyTurkLogo size="md" onClick={() => onSelectTab('home')} />
         </div>
 
-        <nav className="hidden lg:flex items-center gap-4 text-sm font-semibold">
+        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-4 text-sm font-semibold">
           {navLinks.map((link) => {
             const isActive = activeTab === link.id;
             return (
@@ -74,38 +102,39 @@ export const Navbar: React.FC<NavbarProps> = ({
             );
           })}
 
-          <span className="h-5 w-px bg-zinc-800 mx-1" aria-hidden="true" />
+          <span className="h-5 w-px bg-zinc-800 mx-0.5" aria-hidden="true" />
 
-          <a
-            href={EGYFLIX_B4_URL}
-            rel="noopener noreferrer"
-            title="الانتقال إلى EGYFLIX للأفلام والمسلسلات الأجنبية والأنيميشن"
-            className="group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-l from-[#1f0910] to-[#111118] border border-[#881337]/70 hover:border-red-500/80 transition-all hover:shadow-[0_0_16px_rgba(229,9,20,0.28)] whitespace-nowrap"
-          >
-            <span dir="ltr" className="font-black text-xs tracking-tight flex items-center">
-              <span className="text-white">EGY</span>
-              <span className="text-[#ef4444] ml-0.5">FLIX</span>
-            </span>
-            <span className="text-[11px] font-bold text-zinc-200 group-hover:text-white">
-              أفلام وأجنبي
-            </span>
-            <ArrowUpLeft className="w-3.5 h-3.5 text-red-400 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </a>
+          <div className="flex items-center gap-1.5">
+            {SISTER_SITES.map((site) => (
+              <a
+                key={site.id}
+                href={site.url}
+                rel="noopener"
+                title={site.title}
+                className="group flex items-center gap-1 px-2 py-1 rounded-lg bg-[#14141c] border border-[#881337]/60 hover:border-red-500/80 transition-all whitespace-nowrap"
+              >
+                <span dir="ltr" className="font-black text-[11px] tracking-tight leading-none flex items-center">
+                  <span className="text-white">{site.first}</span>
+                  <span className={`${site.secondClass} ml-0.5`}>{site.second}</span>
+                </span>
+                <span className="hidden xl:inline text-[10px] font-bold text-zinc-300 group-hover:text-white">
+                  {site.labelAr}
+                </span>
+              </a>
+            ))}
+          </div>
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <a
-            href={EGYFLIX_B4_URL}
-            rel="noopener noreferrer"
-            title="منصة EGYFLIX - أفلام ومسلسلات أجنبية وانميشن"
-            className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#160a10] border border-[#881337]/70 hover:border-red-500 text-xs transition-colors whitespace-nowrap"
+            href={SISTER_SITES[1].url}
+            rel="noopener"
+            title={SISTER_SITES[1].title}
+            className="lg:hidden flex items-center gap-1 px-2 py-1 rounded-lg bg-[#160a10] border border-[#881337]/70 hover:border-red-500 text-[11px] transition-colors whitespace-nowrap"
           >
-            <span dir="ltr" className="font-black text-[11px] tracking-tight">
+            <span dir="ltr" className="font-black leading-none">
               <span className="text-white">EGY</span>
               <span className="text-[#ef4444]">FLIX</span>
-            </span>
-            <span className="text-[10px] font-bold text-zinc-200 hidden sm:inline">
-              أفلام وأجنبي
             </span>
             <ArrowUpLeft className="w-3 h-3 text-red-400" />
           </a>
@@ -204,23 +233,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           ))}
 
-          <div className="pt-2 mt-2 border-t border-zinc-800/80">
-            <a
-              href={EGYFLIX_B4_URL}
-              rel="noopener noreferrer"
-              className="flex items-center justify-between w-full px-3 py-2.5 rounded-lg bg-gradient-to-l from-[#220912] to-[#14141c] border border-[#881337]/60 text-sm font-bold text-white"
-            >
-              <span className="flex items-center gap-2">
-                <span dir="ltr" className="font-black text-xs tracking-tight">
-                  <span className="text-white">EGY</span>
-                  <span className="text-[#ef4444]">FLIX</span>
+          <div className="pt-2 mt-2 border-t border-zinc-800/80 grid grid-cols-3 gap-2">
+            {SISTER_SITES.map((site) => (
+              <a
+                key={site.id}
+                href={site.url}
+                rel="noopener"
+                title={site.title}
+                className="flex flex-col items-center justify-center px-2 py-2 rounded-lg bg-[#14141c] border border-[#881337]/60 text-center"
+              >
+                <span dir="ltr" className="font-black text-xs leading-none">
+                  <span className="text-white">{site.first}</span>
+                  <span className={`${site.secondClass} ml-0.5`}>{site.second}</span>
                 </span>
-                <span className="text-xs font-semibold text-zinc-200">
-                  أفلام ومسلسلات أجنبية وانميشن
-                </span>
-              </span>
-              <ArrowUpLeft className="w-4 h-4 text-red-400" />
-            </a>
+                <span className="text-[10px] text-zinc-300 mt-1">{site.labelAr}</span>
+              </a>
+            ))}
           </div>
         </div>
       )}
