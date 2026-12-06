@@ -751,7 +751,18 @@ export default {
       });
     }
 
-    // 0. IndexNow Verification Key file for Bing/Yandex instant indexing
+    // 0. Google Search Console HTML Verification file
+    if (url.pathname === '/google76d1fd79096e9c95.html') {
+      return new Response('google-site-verification: google76d1fd79096e9c95.html', {
+        status: 200,
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'public, max-age=3600'
+        }
+      });
+    }
+
+    // 0b. IndexNow Verification Key file for Bing/Yandex instant indexing
     if (url.pathname === `/${INDEXNOW_KEY}.txt`) {
       return new Response(INDEXNOW_KEY, {
         status: 200,
