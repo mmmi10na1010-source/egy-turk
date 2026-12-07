@@ -1,7 +1,12 @@
 import { MediaItem, AdSettings } from '../types';
 import { INITIAL_MEDIA_ITEMS } from '../data/mockData';
-import { db, auth } from './firebase';
-import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { db, getAuthInstance, getExistingAuth } from './firebase';
+import {
+  GoogleAuthProvider,
+  browserPopupRedirectResolver,
+  signInWithPopup,
+  signOut
+} from 'firebase/auth';
 import {
   collection,
   doc,
@@ -74,18 +79,19 @@ interface FirestoreErrorInfo {
 }
 
 function logFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const currentUser = getExistingAuth()?.currentUser || null;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     operationType,
     path,
     authInfo: {
-      userId: auth.currentUser?.uid || null,
-      email: auth.currentUser?.email || null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId || null,
+      userId: currentUser?.uid || null,
+      email: currentUser?.email || null,
+      emailVerified: currentUser?.emailVerified ?? null,
+      isAnonymous: currentUser?.isAnonymous ?? null,
+      tenantId: currentUser?.tenantId || null,
       providerInfo:
-        auth.currentUser?.providerData?.map(provider => ({
+        currentUser?.providerData?.map(provider => ({
           providerId: provider.providerId,
           displayName: provider.displayName,
           email: provider.email,
@@ -478,7 +484,7 @@ export const isInMyList = (id: string): boolean => {
 export const isAdminLoggedIn = (): boolean => {
   try {
     localStorage.removeItem(ADMIN_AUTH_KEY);
-    if (auth.currentUser?.email?.toLowerCase() === OWNER_EMAIL) {
+    if (getExistingAuth()?.currentUser?.email?.toLowerCase() === OWNER_EMAIL) {
       return true;
     }
     return sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true';
@@ -511,13 +517,21 @@ export const verifyAdminLogin = async (user: string, pass: string): Promise<bool
 
 export const signInAdminWithGoogle = async (): Promise<{ ok: boolean; error?: string }> => {
   try {
+    const authInstance = getAuthInstance();
+    if (!authInstance) {
+      return {
+        ok: false,
+        error: 'تعذر تهيئة خدمة تسجيل الدخول عبر جوجل. يمكنك استخدام اسم المستخدم وكلمة المرور.'
+      };
+    }
+
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    const cred = await signInWithPopup(auth, provider);
+    const cred = await signInWithPopup(authInstance, provider, browserPopupRedirectResolver);
     const email = cred.user?.email?.toLowerCase() || '';
 
     if (email !== OWNER_EMAIL) {
-      await signOut(auth).catch(() => {});
+      await signOut(authInstance).catch(() => {});
       return {
         ok: false,
         error: 'هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.'
@@ -543,6 +557,18 @@ export const signInAdminWithGoogle = async (): Promise<{ ok: boolean; error?: st
     if (code === 'auth/popup-closed-by-user') {
       return { ok: false, error: 'تم إلغاء نافذة تسجيل الدخول.' };
     }
+    if (code === 'auth/popup-blocked') {
+      return {
+        ok: false,
+        error: 'تم حظر النافذة المنبثقة من المتصفح. اسمح بالنوافذ المنبثقة أو استخدم اسم المستخدم وكلمة المرور.'
+      };
+    }
+    if (code === 'auth/network-request-failed') {
+      return {
+        ok: false,
+        error: 'تعذر الاتصال بخدمة جوجل حالياً (تحقق من الشبكة أو افتح الموقع خارج الإطار). يمكنك الدخول باستخدام اسم المستخدم وكلمة المرور أعلاه.'
+      };
+    }
     return {
       ok: false,
       error: 'تعذر تسجيل الدخول عبر جوجل حالياً. يمكنك استخدام اسم المستخدم وكلمة المرور.'
@@ -554,7 +580,10 @@ export const logoutAdmin = (): void => {
   try {
     sessionStorage.removeItem(ADMIN_AUTH_KEY);
     localStorage.removeItem(ADMIN_AUTH_KEY);
-    signOut(auth).catch(() => {});
+    const authInstance = getExistingAuth();
+    if (authInstance) {
+      signOut(authInstance).catch(() => {});
+    }
   } catch {
     // ignore
   }
